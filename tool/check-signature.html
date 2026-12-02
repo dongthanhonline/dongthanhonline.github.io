@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Signature Verification Simulator</title>
+    <style>
+        body { font-family: sans-serif; max-width: 650px; margin: 30px auto; padding: 20px; background: #f9f9f9; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        textarea { height: 90px; font-family: monospace; }
+        button { background: #007bff; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 4px; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 4px; display: none; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .section-title { font-size: 14px; text-transform: uppercase; color: #666; margin: 20px 0 10px 0; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .preview-box { background: #eee; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 13px; word-break: break-all; margin-top: 5px; color: #333; }
+    </style>
+</head>
+<body>
+
+    <h2>Signature Verification Simulator</h2>
+    
+    <div class="section-title">1. Secret & Input Parameters</div>
+    
+    <div class="form-group">
+        <label>Key (Base64):</label>
+        <input type="text" id="secret">
+    </div>
+
+    <div class="form-group">
+        <label>Payload Pattern:</label>
+        <input type="text" id="pattern" value="{param1}.{param2}.{param3}" oninput="updatePreview()">
+    </div>
+
+    <div class="form-group">
+        <label>param1:</label>
+        <input type="text" id="param1" oninput="updatePreview()">
+    </div>
+
+    <div class="form-group">
+        <label>param2:</label>
+        <input type="text" id="param2" oninput="updatePreview()">
+    </div>
+
+    <div class="form-group">
+        <label>param3:</label>
+        <textarea id="param3" oninput="updatePreview()"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Live Payload Preview:</label>
+        <div id="payloadPreview" class="preview-box">{param1}.{param2}.{param3}</div>
+    </div>
+
+    <div class="section-title">2. Target Signature</div>
+    
+    <div class="form-group">
+        <label>Expected result:</label>
+        <input type="text" id="incomingSignature">
+    </div>
+
+    <button onclick="verifyDecode()">Verify Decode</button>
+
+    <div id="result"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        function getPayloadString() {
+            let pattern = document.getElementById('pattern').value;
+            let p1 = document.getElementById('param1').value;
+            let p2 = document.getElementById('param2').value;
+            let p3 = document.getElementById('param3').value;
+
+            return pattern
+                .replace('{param1}', p1)
+                .replace('{param2}', p2)
+                .replace('{param3}', p3);
+        }
+
+        function updatePreview() {
+            let currentPayload = getPayloadString();
+            document.getElementById('payloadPreview').innerText = currentPayload;
+        }
+
+        function verifyDecode() {
+            try {
+                let secretBase64 = document.getElementById('secret').value.trim();
+                let payload = getPayloadString();
+                let incomingSignature = document.getElementById('incomingSignature').value.trim();
+
+                let keyBase64 = CryptoJS.enc.Base64.parse(secretBase64);
+                let hash = CryptoJS.HmacSHA256(payload, keyBase64);
+                let actualResult = CryptoJS.enc.Base64.stringify(hash);
+
+                let resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+
+                if (actualResult === incomingSignature) {
+                    resultDiv.className = 'success';
+                    resultDiv.innerHTML = `<strong>✅ SUCCESS:</strong> Match perfectly!`;
+                } else {
+                    resultDiv.className = 'error';
+                    resultDiv.innerHTML = `<strong>❌ MISMATCH:</strong><br><br>` +
+                        `- Target Signature: <code>${incomingSignature}</code><br>` +
+                        `- Computed Signature: <code>${actualResult}</code>`;
+                }
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
