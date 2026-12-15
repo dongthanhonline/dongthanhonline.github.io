@@ -55,15 +55,16 @@
 
     <!-- ACTION BUTTONS -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-		<button onclick="processAI('translate')" class="bg-blue-600 p-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Translate</button>
-		<button onclick="processAI('correct')" class="bg-indigo-600 p-3 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">Translate + Fix</button>
-		<button onclick="processAI('rewrite')" class="bg-emerald-600 p-3 rounded-lg text-sm font-medium hover:bg-emerald-700 transition">Rewrite VN</button>
-		
-		<button onclick="processAI('json_to_text')" class="bg-amber-600 p-3 rounded-lg text-sm font-medium hover:bg-amber-700 transition">Convert JSON/Data</button>
-		<button onclick="processAI('dev_advice')" class="bg-cyan-600 p-3 rounded-lg text-sm font-medium hover:bg-cyan-700 transition">.NET/Azure Advice</button>
-		<button onclick="processAI('leader_advice')" class="bg-rose-600 p-3 rounded-lg text-sm font-medium hover:bg-rose-700 transition">Leader Advice</button>
-		<button onclick="processAI('life_advice')" class="bg-violet-600 p-3 rounded-lg text-sm font-medium hover:bg-violet-700 transition">Life Wisdom</button>
-	</div>
+        <button onclick="processAI('translate')" class="bg-blue-600 p-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition">Translate</button>
+        <button onclick="processAI('correct')" class="bg-indigo-600 p-3 rounded-lg text-sm font-medium hover:bg-indigo-700 transition">Translate + Fix</button>
+        <button onclick="processAI('rewrite')" class="bg-emerald-600 p-3 rounded-lg text-sm font-medium hover:bg-emerald-700 transition">Rewrite VN</button>
+        <button onclick="processAI('json_to_text')" class="bg-amber-600 p-3 rounded-lg text-sm font-medium hover:bg-amber-700 transition">Convert JSON/Data</button>
+
+        <button onclick="processAI('dev_advice')" class="bg-cyan-600 p-3 rounded-lg text-sm font-medium hover:bg-cyan-700 transition">.NET/Azure Advice</button>
+        <button onclick="processAI('leader_advice')" class="bg-rose-600 p-3 rounded-lg text-sm font-medium hover:bg-rose-700 transition">Leader Advice</button>
+        <button onclick="processAI('life_advice')" class="bg-violet-600 p-3 rounded-lg text-sm font-medium hover:bg-violet-700 transition">Life Wisdom</button>
+        <button onclick="processAI('verify_ut')" class="bg-teal-600 p-3 rounded-lg text-sm font-medium hover:bg-teal-700 transition">Verify Unit Test</button>
+    </div>
 
     <!-- STATUS -->
     <div id="statusMessage" class="hidden text-center text-sm">
@@ -162,6 +163,46 @@ async function processAI(mode) {
             break;
         case 'life_advice':
             prompt = "Dựa trên các triết lý sống, nguyên tắc đạo đức và tư duy tích cực, hãy cho tôi lời khuyên hoặc góc nhìn về vấn đề này:\n\n" + text;
+            break;
+		case 'verify_ut':
+            prompt = `Act as a Senior Backend .NET Developer reviewing a passing C# unit test suite for Jira ticket API-[Insert Ticket Number].
+
+Input:
+I will provide unit test code that has already compiled and passed execution.
+
+Tasks:
+1. Format & Clean Code:
+  - Standardize C# formatting, indentation, spacing, and naming conventions cleanly.
+  - Check for and remove any leftover Vietnamese text, Vietnamese comments, or typos in comments, identifiers, or strings.
+  - Fix any spelling or grammar mistakes in English comments or test names while preserving test intent.
+2. Async Rule:
+  - Append .ConfigureAwait(true) to all await expressions in the test methods (unless already present).
+3. Unit Test ID & Scenario Matrix:
+  - Assign a unique Unit Test ID following this strict format: API_[TicketNumber]_UT_[CategoryPrefix]_[Index]
+    - TicketNumber: The Jira ticket number (e.g., 6301).
+    - CategoryPrefix:
+      - HC for Happy Cases (standard success flows)
+      - EC for Edge Cases (boundary values, null/empty data, duplicate records, non-matching/zero-affected cases)
+      - ERR for Error Handling & Exceptions (invalid input, validation errors, NotFound/domain exceptions, system/dependency errors)
+    - Index: Two-digit sequence number starting from 01 for each category (01, 02, 03...).
+    - Example: API_6301_UT_HC_01
+  - Categorize all unit test scenarios into:
+    - Happy Cases
+    - Edge Cases
+    - Error Handling & Exceptions
+  - Format the categorized scenarios as clean Markdown tables with exact columns:
+     | ID | Scenario | Input / Condition | Expected Output |
+
+Output Requirements:
+- Provide the cleaned, formatted C# unit test code with .ConfigureAwait(true) added to awaits and Test IDs noted above each test method.
+- Provide the categorized Markdown tables listing all reviewed and refined unit test scenarios.
+- Keep the response direct, accurate, and ready to copy-paste.
+
+Passing unit test code:
+${text}
+
+Optional Jira AC / Context:
+None`;
             break;
     }
 
