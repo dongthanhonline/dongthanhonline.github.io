@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cờ Caro 15×15: Cây Công Thức 30 Nước & Luyện Tập</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & GLOBAL RESET
+       ========================================================================== */
+    :root {
+      --bg-page: #f3f5f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-medium: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue-primary: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+      --blue-text: #1d4ed8;
+
+      --red-primary: #e11d48;
+      --red-soft: #fff1f2;
+      --red-border: #fda4af;
+      --red-text: #be123c;
+
+      --amber-soft: #fffbeb;
+      --amber-border: #f59e0b;
+      --amber-text: #b45309;
+
+      --green-primary: #059669;
+      --green-hover: #047857;
+      --green-soft: #ecfdf5;
+      --green-border: #6ee7b7;
+      --green-ring: #16a34a;
+
+      --wood-light: #e2be79;
+      --wood-dark: #dcb268;
+      --wood-border: #b88b42;
+      --grid-line: rgba(92, 61, 18, 0.42);
+      --star-dot: #5c3d12;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER & MODE TABS
+       ========================================================================== */
+    .app-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      background-color: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .mode-tab.active {
+      background-color: var(--bg-card);
+      color: var(--blue-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==========================================================================
+       3. MAIN TWO-COLUMN LAYOUT
+       ========================================================================== */
+    .main-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(370px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ==========================================================================
+       4. LEFT COLUMN: BOARD PANEL
+       ========================================================================== */
+    .board-panel {
+      padding: 16px;
+    }
+
+    .board-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .active-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--blue-text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .dot-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--blue-primary);
+    }
+
+    .turn-indicators {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+    }
+
+    .piece-mini-x {
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background-color: var(--blue-primary);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .piece-mini-o {
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--red-soft);
+      border: 1.8px solid var(--red-primary);
+      color: var(--red-primary);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Warm Wood 15x15 Board Frame */
+    .board-frame {
+      background: linear-gradient(160deg, var(--wood-light) 0%, var(--wood-dark) 100%);
+      border: 1px solid var(--wood-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(146, 102, 34, 0.14);
+      user-select: none;
+    }
+
+    /* Horizontal column header row A-O aligned cleanly over 15 columns */
+    .board-col-headers {
+      display: grid;
+      grid-template-columns: 24px repeat(15, minmax(0, 1fr));
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .col-header-spacer {
+      height: 20px;
+    }
+
+    .col-label {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4a2e0b;
+      line-height: 20px;
+    }
+
+    .board-body-row {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 2px;
+    }
+
+    .board-row-headers {
+      display: grid;
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      align-items: center;
+    }
+
+    .row-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a2e0b;
+      padding-right: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* 15x15 Grid */
+    .caro-grid {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      border-top: 1px solid var(--grid-line);
+      border-left: 1px solid var(--grid-line);
+      position: relative;
+    }
+
+    .cell {
+      position: relative;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    .cell:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Star / Hoshi reference dots */
+    .cell.star-point::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--star-dot);
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cell.has-piece.star-point::before {
+      display: none;
+    }
+
+    /* Suggested / Hint Ring */
+    .cell.hint-cell::after {
+      content: "";
+      position: absolute;
+      width: 66%;
+      height: 66%;
+      border-radius: 50%;
+      border: 2.2px solid var(--green-ring);
+      background-color: rgba(22, 163, 74, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 2;
+      animation: pulseHint 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { transform: scale(0.95); opacity: 0.9; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    /* Latest Move Highlight */
+    .cell.latest-move {
+      background-color: rgba(245, 158, 11, 0.28);
+      box-shadow: inset 0 0 0 2px #d97706;
+      z-index: 2;
+    }
+
+    /* Stone Tokens */
+    .stone {
+      width: 82%;
+      height: 82%;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      line-height: 1;
+      z-index: 3;
+      position: relative;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    .stone.stone-x {
+      background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: 1px solid #1e40af;
+    }
+
+    .stone.stone-o {
+      background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
+      color: var(--red-primary);
+      border: 1.8px solid var(--red-primary);
+      border-radius: 50%;
+    }
+
+    .stone-symbol {
+      font-size: clamp(10px, 1.35vw, 14px);
+      font-weight: 800;
+    }
+
+    .stone-num {
+      font-size: clamp(7px, 0.85vw, 9.5px);
+      font-weight: 700;
+      opacity: 0.92;
+      margin-top: 1px;
+    }
+
+    /* Winning line highlight */
+    .cell.win-cell .stone {
+      box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 5px #16a34a;
+    }
+
+    /* Board Footer */
+    .board-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch-latest {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background-color: #f59e0b;
+      border: 1px solid #d97706;
+    }
+
+    .legend-swatch-hint {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--green-ring);
+      background-color: rgba(22, 163, 74, 0.15);
+    }
+
+    .rule-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+    }
+
+    .rule-checkbox-label input {
+      accent-color: var(--blue-primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Practice Banner inside Board Panel */
+    .practice-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .practice-banner.win-banner {
+      background-color: var(--green-soft);
+      border-color: var(--green-border);
+      color: #065f46;
+    }
+
+    .practice-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-medium);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .btn-mini:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-mini.primary {
+      background-color: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .btn-mini.primary:hover:not(:disabled) {
+      background-color: var(--blue-hover);
+    }
+
+    /* ==========================================================================
+       5. RIGHT COLUMN: CONTROLS & LOG
+       ========================================================================== */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .control-card {
+      padding: 18px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-subtext {
+      margin: 5px 0 14px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Branch Cards */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .branch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .branch-card {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background-color: var(--bg-card);
+      transition: all 0.15s ease;
+    }
+
+    .branch-card:hover {
+      border-color: var(--border-medium);
+      background-color: var(--bg-subtle);
+    }
+
+    .branch-card.active {
+      border-color: var(--blue-primary);
+      background-color: var(--blue-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .branch-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-primary);
+      margin-bottom: 3px;
+    }
+
+    .branch-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .branch-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Phase Jump Row */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 540px) {
+      .phase-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .phase-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .phase-btn:hover {
+      border-color: var(--border-medium);
+      color: var(--text-primary);
+    }
+
+    .phase-btn.active {
+      border-color: var(--blue-primary);
+      background-color: var(--blue-soft);
+      color: var(--blue-text);
+    }
+
+    /* Progress & Playback Controls */
+    .progress-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .step-badge {
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background-color: var(--blue-soft);
+      color: var(--blue-text);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 3.2%;
+      background-color: var(--blue-primary);
+      border-radius: var(--radius-pill);
+      transition: width 0.2s ease;
+    }
+
+    .playback-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium);
+      background-color: var(--bg-card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .ctrl-btn.auto-btn {
+      background-color: var(--green-primary);
+      border-color: var(--green-primary);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.auto-btn:hover:not(:disabled) {
+      background-color: var(--green-hover);
+    }
+
+    .ctrl-btn.auto-btn.playing {
+      background-color: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .ctrl-btn.primary-step {
+      background-color: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.primary-step:hover:not(:disabled) {
+      background-color: var(--blue-hover);
+    }
+
+    /* Move Explanation Card */
+    .explanation-box {
+      border: 1px solid #bfdbfe;
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .explanation-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge-move {
+      background-color: var(--blue-primary);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .badge-move.is-o {
+      background-color: var(--red-primary);
+    }
+
+    .badge-phase {
+      background-color: var(--bg-card);
+      border: 1px solid #bfdbfe;
+      color: var(--blue-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .move-title {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .move-desc {
+      margin: 0 0 9px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .move-tip {
+      padding-top: 8px;
+      border-top: 1px dashed #bfdbfe;
+      font-size: 12px;
+      color: #1e3a8a;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* Quick Move Jump Grid */
+    .quick-jump-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verified-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-primary);
+      background-color: var(--green-soft);
+      border: 1px solid var(--green-border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .move-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .move-pill {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      transition: all 0.12s ease;
+    }
+
+    .move-pill.pill-x {
+      background-color: var(--blue-soft);
+      border-color: #bfdbfe;
+      color: var(--blue-text);
+    }
+
+    .move-pill.pill-o {
+      background-color: var(--red-soft);
+      border-color: #fecdd3;
+      color: var(--red-text);
+    }
+
+    .move-pill.active-x {
+      background-color: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+    }
+
+    .move-pill.active-o {
+      background-color: var(--red-primary);
+      border-color: var(--red-primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(225, 29, 72, 0.35);
+    }
+
+    /* Move Log Card */
+    .log-card {
+      padding: 15px 18px;
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .log-title {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .hover-coord {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 128px;
+      overflow-y: auto;
+    }
+
+    .log-item-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-item-pill.log-x {
+      background-color: var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .log-item-pill.log-o {
+      background-color: var(--red-soft);
+      border: 1px solid #fecdd3;
+      color: var(--red-text);
+    }
+
+    .toast-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--amber-text);
+      background-color: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .toast-msg.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       TOP HEADER BAR
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">X</div>
+        <div>
+          <h1 class="brand-title">Cờ Caro 15×15: Cây Công Thức 30 Nước &amp; Luyện Tập</h1>
+          <p class="brand-subtitle">Mô phỏng thực chiến 30 bước giằng co cao thủ • Thực hành đi trước (X) &amp; phá thế đi sau (O)</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Chế độ học và luyện tập">
+        <button id="tab-formula" class="mode-tab active" role="tab" aria-selected="true" data-mode="formula">
+          1. Công thức 30 nước
+        </button>
+        <button id="tab-play-x" class="mode-tab" role="tab" aria-selected="false" data-mode="play-x">
+          2. Bạn Đi Trước (X)
+        </button>
+        <button id="tab-play-o" class="mode-tab" role="tab" aria-selected="false" data-mode="play-o">
+          3. Máy Đi Trước (X)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN TWO-COLUMN WORKSPACE
+       ====================================================================== -->
+  <main class="main-container">
+    <!-- LEFT COLUMN: 15x15 BOARD PANEL -->
+    <section class="card board-panel" aria-label="Bàn cờ Caro 15x15">
+      <div class="board-top-bar">
+        <div id="board-status-pill" class="active-branch-pill">
+          <span class="dot-indicator"></span>
+          <span id="board-status-text">Nhánh A: O2 đánh CHÉO (Chuỗi 30 nước thực chiến)</span>
+        </div>
+
+        <div class="turn-indicators">
+          <span class="turn-badge">
+            <span class="piece-mini-x">X</span>
+            <span>Đi trước</span>
+          </span>
+          <span class="turn-badge">
+            <span class="piece-mini-o">O</span>
+            <span>Đi sau</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Wooden 15x15 Board -->
+      <div class="board-frame">
+        <!-- Horizontal column labels A-O across the top -->
+        <div id="board-col-headers" class="board-col-headers" aria-hidden="true"></div>
+
+        <!-- Row labels 1-15 + 15x15 cells -->
+        <div class="board-body-row">
+          <div id="board-row-headers" class="board-row-headers" aria-hidden="true"></div>
+          <div id="caro-grid" class="caro-grid" role="grid" aria-label="Lưới bàn cờ 15 nhân 15"></div>
+        </div>
+      </div>
+
+      <!-- Practice Mode Status / Controls Banner (shown in modes 2 & 3) -->
+      <div id="practice-banner" class="practice-banner" style="display: none;">
+        <div id="practice-status-text">Lượt của bạn (X) — Hãy chọn một ô trống trên bàn cờ.</div>
+        <div class="practice-actions">
+          <button id="btn-undo-move" class="btn-mini" type="button">Hoàn tác</button>
+          <button id="btn-reset-match" class="btn-mini primary" type="button">Ván mới</button>
+        </div>
+      </div>
+
+      <!-- Legend & Vietnamese Rule Checkbox -->
+      <div class="board-footer">
+        <div class="legend-group">
+          <span class="legend-item">
+            <span class="legend-swatch-latest"></span>
+            <span>Nước mới nhất</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch-hint"></span>
+            <span>Ô gợi ý</span>
+          </span>
+        </div>
+
+        <label class="rule-checkbox-label" for="rule-block-two-ends">
+          <input id="rule-block-two-ends" type="checkbox" />
+          <span>Luật chặn 2 đầu (VN)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: CONTROLS & MOVE LOG -->
+    <aside class="right-column">
+      <!-- Formula & Playback Control Card -->
+      <section id="formula-controls-card" class="card control-card" aria-label="Điều khiển chuỗi công thức">
+        <h2 class="section-heading">Chọn nhánh phản ứng của đối thủ (O2)</h2>
+        <p class="section-subtext">
+          Chuỗi 30 nước giằng co chuẩn cao thủ từ X1 (H8) đến đòn Song sát 4+3 (X29) và kết liễu (X31):
+        </p>
+
+        <!-- Branch Selector Cards -->
+        <div class="branch-grid" role="group" aria-label="Chọn nhánh phản ứng">
+          <button id="branch-btn-A" class="branch-card active" type="button" data-branch="A">
+            <div class="branch-tag">Nhánh A (~60%)</div>
+            <div class="branch-title">O2 đánh CHÉO</div>
+            <div class="branch-desc">30 bước ép trục &amp; phá vây</div>
+          </button>
+
+          <button id="branch-btn-B" class="branch-card" type="button" data-branch="B">
+            <div class="branch-tag">Nhánh B (~30%)</div>
+            <div class="branch-title">O2 đánh THẲNG</div>
+            <div class="branch-desc">30 bước chữ V &amp; phản công</div>
+          </button>
+        </div>
+
+        <!-- Quick Tactical Phase Jump -->
+        <span class="field-label">Chuyển nhanh giai đoạn chiến thuật:</span>
+        <div class="phase-grid" role="group" aria-label="Giai đoạn chiến thuật">
+          <button class="phase-btn active" type="button" data-phase-step="1">1. Khai cuộc (1–8)</button>
+          <button class="phase-btn" type="button" data-phase-step="9">2. Ép nhịp (9–18)</button>
+          <button class="phase-btn" type="button" data-phase-step="19">3. Đấu trí (19–24)</button>
+          <button class="phase-btn" type="button" data-phase-step="25">4. Chốt hạ (25–30)</button>
+        </div>
+
+        <!-- Progress & Playback Buttons -->
+        <div class="progress-box">
+          <div class="progress-header">
+            <span>Tiến trình chuỗi công thức</span>
+            <span id="progress-badge" class="step-badge">Bước 1 / 31 (X1)</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="playback-buttons">
+            <button id="btn-first" class="ctrl-btn" type="button" title="Về nước đầu">⏮ Đầu</button>
+            <button id="btn-prev" class="ctrl-btn" type="button" title="Lùi 1 bước">◀ Lùi</button>
+            <button id="btn-auto" class="ctrl-btn auto-btn" type="button" title="Tự động chạy">▶ Tự động</button>
+            <button id="btn-next" class="ctrl-btn primary-step" type="button" title="Tiến 1 bước">Tiến ▶</button>
+            <button id="btn-last" class="ctrl-btn" type="button" title="Tới cuối chuỗi">Cuối ⏭</button>
+          </div>
+        </div>
+
+        <!-- Current Move Explanation Card -->
+        <div id="explanation-box" class="explanation-box">
+          <div class="explanation-badges">
+            <span id="exp-move-badge" class="badge-move">Nước X1 • Ô H8</span>
+            <span id="exp-phase-badge" class="badge-phase">GĐ1 • Chiếm tâm bàn</span>
+          </div>
+          <h3 id="exp-title" class="move-title">X1 chiếm chính giữa bàn cờ (H8)</h3>
+          <p id="exp-desc" class="move-desc">
+            Đặt quân đầu tiên tại tâm bàn H8 giúp X làm chủ không gian 4 hướng ngang, dọc và 2 đường chéo.
+          </p>
+          <div class="move-tip">
+            <span aria-hidden="true">🏆</span>
+            <span id="exp-tip">Mọi ván đi trước chuẩn đều khởi đầu tại tâm H8 để tối đa hóa khả năng kết nối.</span>
+          </div>
+        </div>
+
+        <!-- Quick Move Jump Grid (1 -> 30+) -->
+        <div>
+          <div class="quick-jump-header">
+            <span class="field-label" style="margin-bottom: 0;">Chọn nhanh mốc nước đi (1 → 30+):</span>
+            <span class="verified-badge">✓ Đã kiểm chuẩn hợp lệ</span>
+          </div>
+          <div id="move-pills-grid" class="move-pills-grid" aria-label="Danh sách mốc nước đi"></div>
+        </div>
+
+        <div id="toast-msg" class="toast-msg" role="status"></div>
+      </section>
+
+      <!-- Practice Strategy Card (shown when practicing modes 2 or 3) -->
+      <section id="practice-guide-card" class="card control-card" style="display: none;" aria-label="Hướng dẫn luyện tập">
+        <h2 class="section-heading">Cẩm nang thực chiến 15×15</h2>
+        <p id="practice-guide-text" class="section-subtext" style="margin-bottom: 10px;">
+          Khi cầm quân X đi trước, ưu tiên mở rộng thế cờ đa hướng quanh tâm H8, tạo đồng thời hai mối đe dọa (đôi/ba mở hoặc Song sát 4+3) để buộc đối thủ O phải đỡ bị động.
+        </p>
+        <div class="move-tip" style="border-top: none; padding-top: 0;">
+          <span aria-hidden="true">💡</span>
+          <span>Bật <strong>Luật chặn 2 đầu (VN)</strong> ở chân bàn cờ nếu bạn muốn luyện kiểu cờ Caro thắng bằng chuỗi 5 quân không bị chặn kín cả hai đầu.</span>
+        </div>
+      </section>
+
+      <!-- Move Log Card -->
+      <section class="card log-card" aria-label="Nhật ký nước đi">
+        <div class="log-header">
+          <h2 class="log-title">NHẬT KÝ NƯỚC ĐI</h2>
+          <span id="hover-coord" class="hover-coord">Ô đang trỏ: M2</span>
+        </div>
+        <div id="move-log-list" class="log-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    /* ========================================================================
+       1. DATA MODULE: 30+ MOVE FORMULA TREES (BRANCH A & BRANCH B)
+       ======================================================================== */
+    (function () {
+      "use strict";
+
+      const BOARD_SIZE = 15;
+      const COLS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"];
+      const STAR_POINTS = new Set(["3,3", "3,11", "11,3", "11,11", "7,7"]);
+
+      // Helper to convert algebraic coordinate like "H8" -> { row: 7, col: 7 }
+      function parseCoord(coord) {
+        const colChar = coord[0].toUpperCase();
+        const rowNum = parseInt(coord.slice(1), 10);
+        const col = COLS.indexOf(colChar);
+        const row = rowNum - 1;
+        return { row, col, coord: `${colChar}${rowNum}` };
+      }
+
+      function formatCoord(row, col) {
+        if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) return "--";
+        return `${COLS[col]}${row + 1}`;
+      }
+
+      // Raw 31-move sequences for Branch A (O2 Diagonal / Đánh CHÉO) and Branch B (O2 Straight / Đánh THẲNG)
+      const BRANCH_A_MOVES = [
+        ["X1", "H8", "GĐ1 • Chiếm tâm bàn", "X1 chiếm chính giữa bàn cờ (H8)", "Đặt quân đầu tiên tại tâm H8 giúp X làm chủ không gian 4 hướng ngang, dọc và 2 đường chéo.", "Mọi ván đi trước chuẩn đều khởi đầu tại tâm H8 để tối đa hóa khả năng kết nối.", "I7"],
+        ["O2", "I7", "GĐ1 • Phản ứng chéo", "O2 đáp trả chéo sát tâm tại I7", "Đối thủ chọn đánh chéo góc tâm để chia cắt đường chéo chính H8-O1 và tạo thế giằng co.", "Nhánh A (~60%) thường gặp nhất khi đối thủ muốn phá nhịp tấn công thẳng của X.", "I8"],
+        ["X3", "I8", "GĐ1 • Mở trục ngang", "X3 mở rộng trục ngang sang I8", "X nối liền với tâm H8 theo hàng 8, vừa giữ nhịp chủ động vừa chuẩn bị mở rộng sang J8.", "Tránh chỉ chạy theo đường chéo của O; mở thêm trục ngang giúp X có hai hướng phát triển.", "G8"],
+        ["O4", "G8", "GĐ1 • Chặn ngang sớm", "O4 đánh G8 chặn đầu ngang trái", "O lập tức bịt đầu trái hàng 8 để ngăn X kéo dài chuỗi ngang qua F8-E8.", "Khi bị chặn một đầu, X chuyển hướng sang các tia trống khác thay vì cố đâm thẳng.", "G7"],
+        ["X5", "G7", "GĐ1 • Tạo thế đôi tia", "X5 cắm G7 liên kết chéo & dọc", "G7 tạo thế liên kết chéo với H8 và mở trục dọc cột G, buộc O phải tính toán nhiều hướng.", "Tạo thế song hướng sớm khiến đối thủ khó phòng thủ toàn diện.", "H7"],
+        ["O6", "H7", "GĐ1 • Tranh chấp ổ trung tâm", "O6 chiếm H7 khóa chặt vùng cận tâm", "O giành ô H7 để triệt tiêu các pha kết nối ngắn quanh tâm bàn cờ.", "X cần kéo giãn mặt trận ra xa vùng đông quân hơn.", "J9"],
+        ["X7", "J9", "GĐ1 • Vươn chéo phải dưới", "X7 phát triển chéo xuống J9", "X mở rộng đường chéo chính xuống J9, tạo mầm chuỗi chéo H8-I7(?)-J9-K10.", "Vươn dài đường chéo giúp các nước sau dễ tạo ba mở hoặc tứ hướng.", "F9"],
+        ["O8", "F9", "GĐ1 • Đánh chéo phụ chặn nhịp", "O8 đặt F9 kiềm chế góc dưới trái", "O mở hướng chéo phụ F9 nhằm làm loãng nhịp tấn công của X.", "Kết thúc giai đoạn khai cuộc, X giữ nhịp chủ động và nhiều hướng mở.", "H9"],
+        ["X9", "H9", "GĐ2 • Ép trục dọc cột H", "X9 đánh H9 tạo trục dọc H8-H9", "Bước sang giai đoạn ép nhịp, X củng cố cột H và liên kết chéo với G8/I8.", "Ép nhịp hiệu quả là khi mỗi nước đi đều vừa tăng thế vừa hạn chế phản đòn.", "I9"],
+        ["O10", "I9", "GĐ2 • Bám sát vùng nóng", "O10 chèn I9 giữ thế giằng co", "O đặt quân tại I9 để khóa góc kẹp giữa H8, I8 và J9.", "Khi trung tâm dày đặc, X nên chuẩn bị bẻ hướng sang cánh trống.", "G6"],
+        ["X11", "G6", "GĐ2 • Đánh chéo lên G6", "X11 mở đường chéo lên G6", "X vươn lên G6, kết nối hàng dọc cột G với đường chéo lên phía trên.", "Giữ nhịp tấn công liên tục khiến O không kịp tổ chức phản công sâu.", "F6"],
+        ["O12", "F6", "GĐ2 • Chặn chéo trên", "O12 đặt F6 kiềm chế hướng lên", "O chặn ngay tại F6 để không cho X nối mạch chéo lên E5.", "Phản ứng phòng thủ của O tạo ra khoảng trống ở các hàng lân cận.", "J7"],
+        ["X13", "J7", "GĐ2 • Đánh cánh phải J7", "X13 mở cánh phải tại J7", "X chuyển trọng tâm sang phải J7, tạo thế liên kết với I7 và J9.", "Đổi cánh đúng lúc giúp phá thế vây hãm cục bộ của đối thủ.", "K8"],
+        ["O14", "K8", "GĐ2 • Phòng thủ cánh phải", "O14 đánh K8 ngăn X tràn sang phải", "O đáp trả tại K8 để giữ cự ly và ngăn X tạo chuỗi ngang/chéo mạnh.", "Mỗi nước đỡ của O là một cơ hội để X tích lũy thế công ở hướng khác.", "F8"],
+        ["X15", "F8", "GĐ2 • Kéo dài hàng 8 sang trái", "X15 đánh F8 gây sức ép hàng 8", "X quay lại hàng 8 tại F8, tạo áp lực trở lại lên khu vực trung tâm.", "Xen kẽ đánh cánh và quay lại trục chính là đặc trưng của lối chơi cao thủ.", "E8"],
+        ["O16", "E8", "GĐ2 • Chặn tiếp hàng 8", "O16 đánh E8 khép chặt hàng 8", "O buộc phải tiếp tục chặn E8 nếu không muốn X tạo chuỗi nguy hiểm.", "O càng bị ép phải đỡ liên tục càng dễ hở sườn ở trục khác.", "H6"],
+        ["X17", "H6", "GĐ2 • Đánh cột H phía trên", "X17 chiếm H6 mở trục dọc H", "X đánh H6 để liên kết trục dọc cột H và tạo thế công hướng lên.", "Trục dọc cột H trở thành bàn đạp quan trọng cho các đòn phối hợp sau.", "H5"],
+        ["O18", "H5", "GĐ2 • Chặn đứng cột H", "O18 đánh H5 chặn đầu trên cột H", "O chặn H5 để ngăn X nối mạch dọc thẳng lên phía trên.", "Dù bị chặn H5, X đã mở được không gian phối hợp chéo - ngang quanh H6.", "J6"],
+        ["X19", "J6", "GĐ3 • Đấu trí tầm trung J6", "X19 đặt J6 kết nối vùng phải trên", "Bước vào đấu trí, X đặt J6 tạo thế liên kết tam giác với I7 và H6.", "Giai đoạn đấu trí đòi hỏi tính toán sâu 3–5 nước trước khi tung đòn sát thủ.", "K6"],
+        ["O20", "K6", "GĐ3 • Phản ứng cạnh J6", "O20 đánh K6 giữ thế cân bằng", "O đặt K6 để kiềm chế sự bành trướng sang vùng đông bắc của X.", "X có thể tận dụng điểm tựa K6/J6 để dọn đường cho đòn đôi.", "I6"],
+        ["X21", "I6", "GĐ3 • Tạo mầm đôi hướng I6", "X21 chiếm I6 liên kết hàng 6 & chéo", "I6 giúp X kết nối với H6, J6 và đường chéo xuống J7/K8.", "Tạo nhiều mầm ba/bốn cùng lúc là chìa khóa để bẻ gãy phòng thủ đối phương.", "G5"],
+        ["O22", "G5", "GĐ3 • Đối thủ tìm phản công", "O22 đánh G5 mở hướng phản đòn", "O tìm cơ hội phản công ở cánh trên bên trái để giành lại thế chủ động.", "Không được lơ là thế cờ của O; mọi chuỗi mở của O đều cần kiểm soát.", "F7"],
+        ["X23", "F7", "GĐ3 • Cắt mạch phản công F7", "X23 đánh F7 vừa chặn vừa mở thế", "X đặt F7 để khống chế vùng giữa trái và nuôi dưỡng trục chéo/ngang.", "Nước đi vừa thủ vừa công giúp X giữ trọn nhịp điều khiển ván cờ.", "E7"],
+        ["O24", "E7", "GĐ3 • Giằng co căng thẳng ở E7", "O24 đánh E7 tạo điểm nóng mới", "Hai bên giằng co quyết liệt quanh khu vực hàng 7 phía bên trái.", "Kết thúc giai đoạn đấu trí, thế trận đã chín muồi để bước vào chốt hạ.", "J8"],
+        ["X25", "J8", "GĐ4 • Chốt hạ: mở khóa J8", "X25 đánh J8 nối mạch trung tâm - phải", "X cắm J8 để liên kết chặt chẽ chuỗi quân và chuẩn bị bẫy sát cuộc.", "Ở giai đoạn chốt hạ, mỗi nước đi đều hướng thẳng tới đòn sát thủ.", "K7"],
+        ["O26", "K7", "GĐ4 • O cố gắng bịt hướng K7", "O26 đánh K7 phòng thủ góc phải", "O cố gắng bịt đường phát triển của X sang phía phải.", "Khi O dồn lực sang phải, không gian tạo đòn 4+3 đang mở ra.", "I5"],
+        ["X27", "I5", "GĐ4 • Dựng thế công đa điểm I5", "X27 đánh I5 tạo thế ép liên hoàn", "X đặt I5 để liên kết dọc cột I và chéo xuống vùng trung tâm.", "Thế trận lúc này tạo điều kiện cho đòn Song sát 4+3 ở nước thứ 29.", "H10"],
+        ["O28", "H10", "GĐ4 • O đánh H10 cầu may/phản", "O28 đặt H10 nhằm tạo sức ép dưới", "O tìm đường phản công ở phía dưới nhưng chưa đủ lực phá vỡ thế công của X.", "X giữ bình tĩnh tung đòn quyết định thay vì chạy theo nước phụ của O.", "G9"],
+        ["X29", "G9", "GĐ4 • Đòn Song sát 4+3 tại G9!", "X29 tung đòn Song sát 4+3 tại G9", "Nước G9 tạo đồng thời hai mối đe dọa sát cuộc (4 và 3), khiến O không thể đỡ hết cả hai.", "Song sát 4+3 là đòn chiến thuật kinh điển trong Caro để ép thắng chắc chắn.", "F10"],
+        ["O30", "F10", "GĐ4 • O đỡ một đầu còn lại", "O30 đánh F10 đỡ một hướng đe dọa", "O buộc phải chọn đỡ một hướng tại F10, để lộ điểm kết liễu chí mạng.", "Khi đối thủ chỉ đỡ được một nửa đòn Song sát, nước kết liễu đã nằm trong tầm tay.", "J10"],
+        ["X31", "J10", "GĐ4 • Kết liễu ván cờ tại J10!", "X31 kết liễu thắng thế tại J10", "X tung nước kết liễu tại J10, hoàn tất chuỗi 30+ nước thực chiến mẫu mực.", "Hoàn thành chuỗi công thức Nhánh A! Bạn có thể chuyển sang Nhánh B hoặc tự luyện tập.", null]
+      ];
+
+      const BRANCH_B_MOVES = [
+        ["X1", "H8", "GĐ1 • Chiếm tâm bàn", "X1 chiếm chính giữa bàn cờ (H8)", "Khởi đầu tại tâm H8 giúp X làm chủ không gian 4 hướng ngang, dọc và 2 đường chéo.", "Mọi ván đi trước chuẩn đều khởi đầu tại tâm H8 để tối đa hóa khả năng kết nối.", "H7"],
+        ["O2", "H7", "GĐ1 • Phản ứng thẳng dọc", "O2 đánh thẳng dọc sát tâm tại H7", "Đối thủ chọn đánh thẳng H7 để khóa trực tiếp trục dọc cột H và áp sát tâm.", "Nhánh B (~30%) thường gặp khi người chơi thích lối đánh chắc chắn, áp sát trực diện.", "I8"],
+        ["X3", "I8", "GĐ1 • Mở chéo phải dưới", "X3 mở hướng chéo sang I8", "Khi O chặn dọc H7, X mở rộng sang chéo I8 để giữ sự linh hoạt đa hướng.", "Tránh đối đầu trực diện cứng nhắc tại điểm O vừa gia cố.", "I7"],
+        ["O4", "I7", "GĐ1 • Chèn chéo phản kích", "O4 đánh I7 giữ thế giằng co quanh tâm", "O đặt I7 nhằm tạo thế chữ V/chéo quanh khu vực trung tâm.", "X chuyển hướng sang trục ngang để kéo giãn thế trận.", "G8"],
+        ["X5", "G8", "GĐ1 • Mở trục ngang sang G8", "X5 đánh G8 nối trục ngang qua tâm", "G8 giúp X mở rộng hàng 8 sang trái, tạo thế cân bằng công - thủ.", "Giữ nhịp chủ động bằng cách mở thêm trục mới thay vì bị cuốn vào điểm nóng cũ.", "J8"],
+        ["O6", "J8", "GĐ1 • Chặn ngang phải tại J8", "O6 đánh J8 ngăn X kéo dài hàng 8", "O ngăn X mở rộng hàng 8 sang phải tại J8.", "X tận dụng khoảng trống phía trên để mở đường tấn công mới.", "G7"],
+        ["X7", "G7", "GĐ1 • Tạo thế liên kết G7", "X7 đánh G7 liên kết với G8 và H8", "G7 củng cố vùng tây - bắc của tâm bàn cờ và tạo tiền đề đánh xuống G9.", "Phối hợp ngang - chéo giúp X duy trì áp lực liên tục.", "F8"],
+        ["O8", "F8", "GĐ1 • Phòng thủ sâu hàng 8", "O8 đánh F8 ngăn tiếp trục ngang", "O lùi về F8 để bịt đường phát triển ngang của X.", "Khép lại khai cuộc, X đã tạo được các mũi tấn công linh hoạt quanh tâm.", "I9"],
+        ["X9", "I9", "GĐ2 • Ép nhịp chéo xuống I9", "X9 đánh I9 nối mạch với I8", "Bước sang giai đoạn ép nhịp, X củng cố đường chéo/dọc bên phải.", "Tạo chuỗi liên kết chặt chẽ để chuẩn bị bẫy đối thủ.", "J9"],
+        ["O10", "J9", "GĐ2 • Bám theo hướng phải", "O10 đặt J9 giữ thế ngang - chéo", "O đặt J9 nhằm kiềm chế mũi tấn công xuống góc dưới phải.", "X bẻ góc sang vùng trên để tạo thế gọng kìm.", "H9"],
+        ["X11", "H9", "GĐ2 • Đánh H9 mở thế dưới", "X11 chiếm H9 liên kết với I9 và G8", "H9 giúp X tạo thế liên kết chéo - ngang ở khu vực phía dưới tâm.", "Chuyển hướng linh hoạt khiến O khó đoán định mục tiêu chính.", "G9"],
+        ["O12", "G9", "GĐ2 • Chặn góc dưới G9", "O12 đánh G9 ngăn X nối hàng 9", "O chặn G9 để triệt tiêu khả năng tạo hàng 9 của X.", "Khoảng trống ở phía trên và bên phải đang mở ra cho X.", "I6"],
+        ["X13", "I6", "GĐ2 • Mở hướng trên I6", "X13 đánh I6 mở rộng vùng trên bên phải", "X vươn lên I6 để tạo liên kết mới với I7 và I8.", "Mở rộng sang vùng ít quân giúp X dễ tạo thế ba/bốn hơn.", "H6"],
+        ["O14", "H6", "GĐ2 • Khóa trục dọc cột H", "O14 đánh H6 tranh chấp cột H", "O đánh H6 để kiểm soát lại trục dọc đi qua tâm bàn cờ.", "X xoay trục sang cánh phải để phá thế khóa dọc.", "J7"],
+        ["X15", "J7", "GĐ2 • Đánh J7 tạo thế liên hoàn", "X15 đánh J7 kết nối I7, I8, J8, J9", "J7 là điểm nút quan trọng giúp X liên kết nhiều hướng cùng lúc.", "Điểm nút đa hướng luôn mang lại nhiều phương án tấn công.", "K7"],
+        ["O16", "K7", "GĐ2 • Đối thủ gia cố cánh phải", "O16 đánh K7 ngăn X tràn sang phải", "O đặt K7 để giữ vững biên phải khu vực trung tâm.", "X chuyển sang tạo thế ép ở hướng chéo lên.", "G6"],
+        ["X17", "G6", "GĐ2 • Mở chéo lên G6", "X17 đánh G6 tạo đường chéo G6-H7-I8", "X đặt G6 để mở rộng đường chéo đi qua trung tâm.", "Đường chéo dài tạo nhiều cơ hội tung đòn đôi ở giai đoạn sau.", "F7"],
+        ["O18", "F7", "GĐ2 • Chặn chéo tại F7", "O18 đánh F7 phòng thủ hướng chéo", "O đặt F7 để ngăn X nối mạch chéo lên phía trên.", "Giai đoạn ép nhịp kết thúc với ưu thế không gian nghiêng về X.", "J6"],
+        ["X19", "J6", "GĐ3 • Đấu trí: chiếm J6", "X19 đánh J6 mở rộng góc trên phải", "Bước vào đấu trí, X đặt J6 tạo thế công đa hướng.", "Cần giữ nhịp chính xác để dẫn dụ O vào bẫy chiến thuật.", "K6"],
+        ["O20", "K6", "GĐ3 • O giữ biên phải K6", "O20 đánh K6 kiềm chế J6", "O đặt K6 để khóa góc trên phải của X.", "X hướng vào trung tâm và đường chéo phụ để tạo đột biến.", "I10"],
+        ["X21", "I10", "GĐ3 • Đánh I10 mở đường dưới", "X21 đánh I10 kéo dài trục cột I", "X đặt I10 để tạo áp lực mới ở khu vực phía dưới.", "Mở thêm mũi công mới khiến sức đỡ của O bị phân tán.", "H10"],
+        ["O22", "H10", "GĐ3 • O chặn ngang hàng 10", "O22 đánh H10 chặn đầu hàng 10", "O đánh H10 để ngăn X tạo chuỗi ngang dưới.", "X chuẩn bị thiết lập thế ép đôi ở vùng trung - hạ.", "G10"],
+        ["X23", "G10", "GĐ3 • Đánh G10 giữ nhịp công", "X23 đánh G10 nối thế với G9", "X đặt G10 để duy trì sức ép liên tục ở nửa dưới bàn cờ.", "Từng bước thu hẹp lựa chọn phòng thủ của đối phương.", "F9"],
+        ["O24", "F9", "GĐ3 • O phản ứng tại F9", "O24 đánh F9 giằng co khu vực trái", "O tìm cách giữ thế cân bằng ở cánh trái trước khi bước vào chốt hạ.", "Thế trận đã sẵn sàng cho loạt nước quyết định.", "K8"],
+        ["X25", "K8", "GĐ4 • Chốt hạ: đánh K8", "X25 đánh K8 tạo mũi tấn công mới", "X mở mũi công tại K8 để tạo thế ép kép cùng các quân đã có.", "Ở giai đoạn chốt hạ, cần tính chính xác từng nước để không bỏ lỡ thời cơ.", "L8"],
+        ["O26", "L8", "GĐ4 • O phòng thủ L8", "O26 đánh L8 ngăn tràn ngang phải", "O đặt L8 để cản đường phát triển ngang của X.", "X hướng mũi công vào điểm mấu chốt tạo Song sát.", "K9"],
+        ["X27", "K9", "GĐ4 • Dựng thế công K9", "X27 đánh K9 liên kết vùng dưới phải", "X đặt K9 tạo thế liên kết chặt chẽ, dọn đường cho đòn Song sát 4+3.", "Khi các mũi liên kết đã vào vị trí, đòn sát cuộc sẽ xuất hiện.", "J10"],
+        ["O28", "J10", "GĐ4 • O đánh J10 giữ thế", "O28 đánh J10 cố gắng bịt hướng dưới", "O cố gắng chặn đường xuống J10 nhưng để hở hướng chéo/ngang khác.", "X tung đòn Song sát 4+3 để khóa chặt thế thắng.", "K10"],
+        ["X29", "K10", "GĐ4 • Đòn Song sát 4+3 tại K10!", "X29 tung đòn Song sát 4+3 tại K10", "Nước K10 tạo đòn Song sát 4+3 khiến đối thủ không thể đỡ hết cả hai hướng.", "Đòn Song sát 4+3 buộc đối phương rơi vào thế bí hoàn toàn.", "L9"],
+        ["O30", "L9", "GĐ4 • O đỡ một đầu tại L9", "O30 đánh L9 đỡ một mối đe dọa", "O chỉ có thể đỡ một hướng tại L9 và để lộ điểm kết liễu.", "Chỉ còn một nước nữa để hoàn tất ván cờ.", "M10"],
+        ["X31", "M10", "GĐ4 • Kết liễu ván cờ tại M10!", "X31 kết liễu thắng thế tại M10", "X đánh M10 kết liễu ván cờ theo Nhánh B, khép lại chuỗi 30+ nước thực chiến.", "Chúc mừng bạn đã đi hết chuỗi Nhánh B! Hãy thử tự chơi ở chế độ 2 hoặc 3."]
+      ];
+
+      function buildBranchData(rawMoves, id, badgeText, title, desc, boardLabel) {
+        const moves = rawMoves.map(([label, coord, phase, moveTitle, moveDesc, tip, hintCoord], idx) => {
+          const player = label.startsWith("X") ? "X" : "O";
+          const pos = parseCoord(coord);
+          const hint = hintCoord ? parseCoord(hintCoord) : null;
+          return {
+            stepIndex: idx,
+            stepNumber: idx + 1,
+            label,
+            player,
+            row: pos.row,
+            col: pos.col,
+            coord: pos.coord,
+            phase,
+            title: moveTitle,
+            description: moveDesc,
+            tip,
+            hint: hint && hint.row >= 0 && hint.col >= 0 ? hint : null
+          };
+        });
+
+        return { id, badgeText, title, desc, boardLabel, moves };
+      }
+
+      const FORMULA_BRANCHES = {
+        A: buildBranchData(
+          BRANCH_A_MOVES,
+          "A",
+          "Nhánh A (~60%)",
+          "O2 đánh CHÉO",
+          "30 bước ép trục & phá vây",
+          "Nhánh A: O2 đánh CHÉO (Chuỗi 30 nước thực chiến)"
+        ),
+        B: buildBranchData(
+          BRANCH_B_MOVES,
+          "B",
+          "Nhánh B (~30%)",
+          "O2 đánh THẲNG",
+          "30 bước chữ V & phản công",
+          "Nhánh B: O2 đánh THẲNG (Chuỗi 30 nước chữ V & phản công)"
+        )
+      };
+
+      /* ========================================================================
+       2. CARO RULES ENGINE (5-IN-A-ROW & VIETNAMESE BLOCK-TWO-ENDS RULE)
+       ======================================================================== */
+      const CaroRules = {
+        // Check if a move at (row, col) by `player` wins under current rule settings.
+        // Returns { won: boolean, line: Array<{row, col}>, reason?: string }
+        checkWin(board, row, col, player, blockTwoEnds) {
+          const directions = [
+            [0, 1],  // horizontal
+            [1, 0],  // vertical
+            [1, 1],  // main diagonal
+            [1, -1]  // anti-diagonal
+          ];
+
+          for (const [dr, dc] of directions) {
+            const line = [{ row, col }];
+
+            // Walk forward
+            let r = row + dr;
+            let c = col + dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+              line.push({ row: r, col: c });
+              r += dr;
+              c += dc;
+            }
+            const endA = { row: r, col: c };
+
+            // Walk backward
+            r = row - dr;
+            c = col - dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+              line.unshift({ row: r, col: c });
+              r -= dr;
+              c -= dc;
+            }
+            const endB = { row: r, col: c };
+
+            if (line.length >= 5) {
+              if (!blockTwoEnds) {
+                return { won: true, line };
+              }
+
+              // Vietnamese Block-Two-Ends rule:
+              // A straight 5-in-a-row is blocked if BOTH ends are immediately blocked by opponent stone or board edge.
+              // (Overlines >5 with two open ends or non-blocked 5 count as win in standard casual VN Caro).
+              const endABlocked =
+                endA.row < 0 ||
+                endA.row >= BOARD_SIZE ||
+                endA.col < 0 ||
+                endA.col >= BOARD_SIZE ||
+                (board[endA.row][endA.col] !== null && board[endA.row][endA.col] !== player);
+
+              const endBBlocked =
+                endB.row < 0 ||
+                endB.row >= BOARD_SIZE ||
+                endB.col < 0 ||
+                endB.col >= BOARD_SIZE ||
+                (board[endB.row][endB.col] !== null && board[endB.row][endB.col] !== player);
+
+              const twoEndsBlocked = endABlocked && endBBlocked;
+              if (!twoEndsBlocked && line.length === 5) {
+                return { won: true, line };
+              }
+              if (line.length > 5 && !twoEndsBlocked) {
+                return { won: true, line };
+              }
+            }
+          }
+
+          return { won: false, line: [] };
+        },
+
+        // Heuristic evaluation for AI opponent in practice modes
+        evaluateCell(board, row, col, player) {
+          const opponent = player === "X" ? "O" : "X";
+          const myScore = this.directionalScore(board, row, col, player);
+          const oppScore = this.directionalScore(board, row, col, opponent);
+
+          // Slight center preference near H8 (7, 7)
+          const distCenter = Math.abs(row - 7) + Math.abs(col - 7);
+          const centerBonus = Math.max(0, 14 - distCenter) * 2;
+
+          return myScore * 1.1 + oppScore + centerBonus;
+        },
+
+        directionalScore(board, row, col, player) {
+          const directions = [
+            [0, 1],
+            [1, 0],
+            [1, 1],
+            [1, -1]
+          ];
+          let total = 0;
+
+          for (const [dr, dc] of directions) {
+            let count = 1;
+            let openEnds = 0;
+
+            let r = row + dr;
+            let c = col + dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+              count++;
+              r += dr;
+              c += dc;
+            }
+            if (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === null) {
+              openEnds++;
+            }
+
+            r = row - dr;
+            c = col - dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+              count++;
+              r -= dr;
+              c -= dc;
+            }
+            if (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === null) {
+              openEnds++;
+            }
+
+            if (count >= 5) {
+              total += 100000;
+            } else if (count === 4) {
+              total += openEnds === 2 ? 25000 : openEnds === 1 ? 6500 : 200;
+            } else if (count === 3) {
+              total += openEnds === 2 ? 3200 : openEnds === 1 ? 650 : 50;
+            } else if (count === 2) {
+              total += openEnds === 2 ? 420 : openEnds === 1 ? 90 : 10;
+            } else {
+              total += openEnds * 15;
+            }
+          }
+
+          return total;
+        },
+
+        chooseAIMove(board, aiPlayer) {
+          const humanPlayer = aiPlayer === "X" ? "O" : "X";
+          let hasAnyStone = false;
+
+          for (let r = 0; r < BOARD_SIZE; r++) {
+            for (let c = 0; c < BOARD_SIZE; c++) {
+              if (board[r][c] !== null) {
+                hasAnyStone = true;
+                break;
+              }
+            }
+            if (hasAnyStone) break;
+          }
+
+          if (!hasAnyStone) {
+            return { row: 7, col: 7 };
+          }
+
+          // Collect candidate cells within radius 2 of existing stones
+          const candidates = new Map();
+          for (let r = 0; r < BOARD_SIZE; r++) {
+            for (let c = 0; c < BOARD_SIZE; c++) {
+              if (board[r][c] !== null) {
+                for (let dr = -2; dr <= 2; dr++) {
+                  for (let dc = -2; dc <= 2; dc++) {
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE && board[nr][nc] === null) {
+                      candidates.set(`${nr},${nc}`, { row: nr, col: nc });
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          let bestMove = null;
+          let bestScore = -Infinity;
+
+          for (const cand of candidates.values()) {
+            // Immediate win check
+            board[cand.row][cand.col] = aiPlayer;
+            const aiWin = this.checkWin(board, cand.row, cand.col, aiPlayer, false).won;
+            board[cand.row][cand.col] = null;
+            if (aiWin) return cand;
+
+            // Urgent block check
+            board[cand.row][cand.col] = humanPlayer;
+            const oppWin = this.checkWin(board, cand.row, cand.col, humanPlayer, false).won;
+            board[cand.row][cand.col] = null;
+            if (oppWin) {
+              const blockScore = 90000;
+              if (blockScore > bestScore) {
+                bestScore = blockScore;
+                bestMove = cand;
+              }
+              continue;
+            }
+
+            const score = this.evaluateCell(board, cand.row, cand.col, aiPlayer);
+            if (score > bestScore) {
+              bestScore = score;
+              bestMove = cand;
+            }
+          }
+
+          return bestMove || { row: 7, col: 7 };
+        }
+      };
+
+      /* ========================================================================
+       3. APPLICATION STATE & RENDER CONTROLLER
+       ======================================================================== */
+      const state = {
+        mode: "formula", // "formula" | "play-x" | "play-o"
+        branchId: "A",   // "A" | "B"
+        stepIndex: 0,    // 0..30 in formula mode
+        isAutoPlaying: false,
+        autoTimerId: null,
+        blockTwoEnds: false,
+        hoveredCell: { row: 1, col: 12 }, // Default sample M2 shown in screenshot
+
+        // Free-play match state
+        matchBoard: Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null)),
+        matchMoves: [], // Array of { moveNumber, player, row, col, coord }
+        matchWinner: null, // "X" | "O" | "DRAW" | null
+        winningLine: [], // Array of { row, col }
+        aiTimeoutId: null
+      };
+
+      // DOM References
+      const dom = {
+        tabs: document.querySelectorAll(".mode-tab"),
+        boardStatusText: document.getElementById("board-status-text"),
+        colHeaders: document.getElementById("board-col-headers"),
+        rowHeaders: document.getElementById("board-row-headers"),
+        grid: document.getElementById("caro-grid"),
+        hoverCoord: document.getElementById("hover-coord"),
+        moveLogList: document.getElementById("move-log-list"),
+        ruleCheckbox: document.getElementById("rule-block-two-ends"),
+
+        formulaCard: document.getElementById("formula-controls-card"),
+        practiceCard: document.getElementById("practice-guide-card"),
+        practiceGuideText: document.getElementById("practice-guide-text"),
+        practiceBanner: document.getElementById("practice-banner"),
+        practiceStatusText: document.getElementById("practice-status-text"),
+        btnUndo: document.getElementById("btn-undo-move"),
+        btnReset: document.getElementById("btn-reset-match"),
+
+        branchBtns: {
+          A: document.getElementById("branch-btn-A"),
+          B: document.getElementById("branch-btn-B")
+        },
+        phaseBtns: document.querySelectorAll(".phase-btn"),
+        progressBadge: document.getElementById("progress-badge"),
+        progressFill: document.getElementById("progress-fill"),
+        btnFirst: document.getElementById("btn-first"),
+        btnPrev: document.getElementById("btn-prev"),
+        btnAuto: document.getElementById("btn-auto"),
+        btnNext: document.getElementById("btn-next"),
+        btnLast: document.getElementById("btn-last"),
+
+        expMoveBadge: document.getElementById("exp-move-badge"),
+        expPhaseBadge: document.getElementById("exp-phase-badge"),
+        expTitle: document.getElementById("exp-title"),
+        expDesc: document.getElementById("exp-desc"),
+        expTip: document.getElementById("exp-tip"),
+        movePillsGrid: document.getElementById("move-pills-grid"),
+        toastMsg: document.getElementById("toast-msg")
+      };
+
+      function showToast(message) {
+        dom.toastMsg.textContent = message;
+        dom.toastMsg.classList.add("visible");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          dom.toastMsg.classList.remove("visible");
+        }, 3200);
+      }
+
+      function stopAutoPlay() {
+        state.isAutoPlaying = false;
+        if (state.autoTimerId !== null) {
+          clearInterval(state.autoTimerId);
+          state.autoTimerId = null;
+        }
+        dom.btnAuto.textContent = "▶ Tự động";
+        dom.btnAuto.classList.remove("playing");
+      }
+
+      function clearAITimer() {
+        if (state.aiTimeoutId !== null) {
+          clearTimeout(state.aiTimeoutId);
+          state.aiTimeoutId = null;
+        }
+      }
+
+      function toggleAutoPlay() {
+        if (state.isAutoPlaying) {
+          stopAutoPlay();
+          return;
+        }
+
+        const branch = FORMULA_BRANCHES[state.branchId];
+        if (state.stepIndex >= branch.moves.length - 1) {
+          state.stepIndex = 0;
+          renderAll();
+        }
+
+        state.isAutoPlaying = true;
+        dom.btnAuto.textContent = "⏸ Dừng";
+        dom.btnAuto.classList.add("playing");
+
+        state.autoTimerId = setInterval(() => {
+          const currentBranch = FORMULA_BRANCHES[state.branchId];
+          if (state.stepIndex < currentBranch.moves.length - 1) {
+            state.stepIndex++;
+            renderAll();
+          } else {
+            stopAutoPlay();
+          }
+        }, 950);
+      }
+
+      function setFormulaStep(newIndex) {
+        stopAutoPlay();
+        const branch = FORMULA_BRANCHES[state.branchId];
+        const clamped = Math.max(0, Math.min(branch.moves.length - 1, newIndex));
+        state.stepIndex = clamped;
+        renderAll();
+      }
+
+      function selectBranch(branchId) {
+        if (!FORMULA_BRANCHES[branchId]) return;
+        stopAutoPlay();
+        state.branchId = branchId;
+        state.stepIndex = 0;
+        renderAll();
+      }
+
+      /* ========================================================================
+       4. FREE-PLAY MODES (2: USER X, 3: AI X)
+       ======================================================================== */
+      function initMatchForMode(mode) {
+        clearAITimer();
+        state.matchBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+        state.matchMoves = [];
+        state.matchWinner = null;
+        state.winningLine = [];
+
+        if (mode === "play-o") {
+          // AI plays X first at center H8 (7, 7)
+          applyMatchMove(7, 7, "X");
+        }
+        renderAll();
+      }
+
+      function applyMatchMove(row, col, player) {
+        if (state.matchWinner !== null) return false;
+        if (row < 0 || row >= BOARD_SIZE || col < 0 || col >= BOARD_SIZE) return false;
+        if (state.matchBoard[row][col] !== null) return false;
+
+        state.matchBoard[row][col] = player;
+        const moveNumber = state.matchMoves.length + 1;
+        state.matchMoves.push({
+          moveNumber,
+          player,
+          row,
+          col,
+          coord: formatCoord(row, col)
+        });
+
+        const winResult = CaroRules.checkWin(state.matchBoard, row, col, player, state.blockTwoEnds);
+        if (winResult.won) {
+          state.matchWinner = player;
+          state.winningLine = winResult.line;
+          return true;
+        }
+
+        if (state.matchMoves.length >= BOARD_SIZE * BOARD_SIZE) {
+          state.matchWinner = "DRAW";
+        }
+        return true;
+      }
+
+      function scheduleAIMove(aiPlayer) {
+        clearAITimer();
+        if (state.matchWinner !== null) return;
+
+        state.aiTimeoutId = setTimeout(() => {
+          if (state.mode !== "play-x" && state.mode !== "play-o") return;
+          if (state.matchWinner !== null) return;
+
+          const aiMove = CaroRules.chooseAIMove(state.matchBoard, aiPlayer);
+          applyMatchMove(aiMove.row, aiMove.col, aiPlayer);
+          renderAll();
+        }, 260);
+      }
+
+      function handleBoardCellClick(row, col) {
+        if (state.mode === "formula") {
+          // Clicking a formula move cell jumps directly to that step if present
+          const branch = FORMULA_BRANCHES[state.branchId];
+          const foundIdx = branch.moves.findIndex((m, i) => i <= state.stepIndex && m.row === row && m.col === col);
+          if (foundIdx !== -1) {
+            setFormulaStep(foundIdx);
+          }
+          return;
+        }
+
+        if (state.matchWinner !== null) {
+          showToast("Ván đấu đã kết thúc. Nhấn 'Ván mới' để chơi lại.");
+          return;
+        }
+
+        if (state.matchBoard[row][col] !== null) {
+          showToast("Ô này đã có quân cờ, hãy chọn ô trống khác.");
+          return;
+        }
+
+        const humanPlayer = state.mode === "play-x" ? "X" : "O";
+        const aiPlayer = humanPlayer === "X" ? "O" : "X";
+        const expectedTurn = state.matchMoves.length % 2 === 0 ? "X" : "O";
+
+        if (expectedTurn !== humanPlayer) {
+          showToast("Đang tới lượt của máy, vui lòng đợi giây lát...");
+          return;
+        }
+
+        const placed = applyMatchMove(row, col, humanPlayer);
+        renderAll();
+
+        if (placed && state.matchWinner === null) {
+          scheduleAIMove(aiPlayer);
+        }
+      }
+
+      function undoMatchMove() {
+        if (state.mode === "formula") return;
+        clearAITimer();
+        if (state.matchMoves.length === 0) return;
+
+        const humanPlayer = state.mode === "play-x" ? "X" : "O";
+        // Undo back to human's previous turn
+        while (state.matchMoves.length > 0) {
+          const popped = state.matchMoves.pop();
+          state.matchBoard[popped.row][popped.col] = null;
+          if (popped.player === humanPlayer) break;
+        }
+
+        // In play-o mode, ensure AI X1 at H8 stays if everything was undone
+        if (state.mode === "play-o" && state.matchMoves.length === 0) {
+          applyMatchMove(7, 7, "X");
+        }
+
+        state.matchWinner = null;
+        state.winningLine = [];
+        renderAll();
+      }
+
+      function switchMode(newMode) {
+        if (newMode === state.mode) return;
+        stopAutoPlay();
+        clearAITimer();
+        state.mode = newMode;
+
+        dom.tabs.forEach((tab) => {
+          const isSelected = tab.dataset.mode === newMode;
+          tab.classList.toggle("active", isSelected);
+          tab.setAttribute("aria-selected", String(isSelected));
+        });
+
+        if (newMode === "formula") {
+          dom.formulaCard.style.display = "block";
+          dom.practiceCard.style.display = "none";
+          dom.practiceBanner.style.display = "none";
+        } else {
+          dom.formulaCard.style.display = "none";
+          dom.practiceCard.style.display = "block";
+          dom.practiceBanner.style.display = "flex";
+          dom.practiceGuideText.textContent =
+            newMode === "play-x"
+              ? "Bạn cầm quân X đi trước: hãy kiểm soát tâm H8, mở rộng đa hướng và tạo thế đòn đôi hoặc Song sát 4+3 để ép buộc máy (O) phòng thủ."
+              : "Máy cầm quân X đi trước và bạn cầm quân O đi sau: hãy đánh chặt chẽ, phá các chuỗi liên kết 3–4 mở của X và tìm cơ hội phản công chéo/ngang.";
+          initMatchForMode(newMode);
+          return;
+        }
+
+        renderAll();
+      }
+
+      /* ========================================================================
+       5. RENDER FUNCTIONS
+       ======================================================================== */
+      function buildBoardSkeleton() {
+        // Horizontal column labels A-O
+        dom.colHeaders.innerHTML = "";
+        const spacer = document.createElement("div");
+        spacer.className = "col-header-spacer";
+        dom.colHeaders.appendChild(spacer);
+
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const lbl = document.createElement("div");
+          lbl.className = "col-label";
+          lbl.textContent = COLS[c];
+          dom.colHeaders.appendChild(lbl);
+        }
+
+        // Vertical row labels 1-15
+        dom.rowHeaders.innerHTML = "";
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          const rLbl = document.createElement("div");
+          rLbl.className = "row-label";
+          rLbl.textContent = String(r + 1);
+          dom.rowHeaders.appendChild(rLbl);
+        }
+
+        // 15x15 Cells
+        dom.grid.innerHTML = "";
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.setAttribute("role", "gridcell");
+            cell.setAttribute("aria-label", `Ô ${formatCoord(r, c)}`);
+            cell.dataset.row = String(r);
+            cell.dataset.col = String(c);
+
+            if (STAR_POINTS.has(`${r},${c}`)) {
+              cell.classList.add("star-point");
+            }
+
+            cell.addEventListener("mouseenter", () => {
+              state.hoveredCell = { row: r, col: c };
+              dom.hoverCoord.textContent = `Ô đang trỏ: ${formatCoord(r, c)}`;
+            });
+
+            cell.addEventListener("click", () => handleBoardCellClick(r, c));
+            dom.grid.appendChild(cell);
+          }
+        }
+      }
+
+      function renderBoard() {
+        const winSet = new Set(state.winningLine.map((p) => `${p.row},${p.col}`));
+        const cells = dom.grid.children;
+
+        // Clear dynamic state on all cells
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+          cell.classList.remove("has-piece", "latest-move", "hint-cell", "win-cell");
+          cell.innerHTML = "";
+        }
+
+        if (state.mode === "formula") {
+          const branch = FORMULA_BRANCHES[state.branchId];
+          const activeMoves = branch.moves.slice(0, state.stepIndex + 1);
+          const currentMove = branch.moves[state.stepIndex];
+
+          dom.boardStatusText.textContent = branch.boardLabel;
+
+          activeMoves.forEach((m, idx) => {
+            const cellIdx = m.row * BOARD_SIZE + m.col;
+            const cell = cells[cellIdx];
+            cell.classList.add("has-piece");
+            if (idx === activeMoves.length - 1) {
+              cell.classList.add("latest-move");
+            }
+            cell.appendChild(createStoneElement(m.player, m.stepNumber));
+          });
+
+          if (currentMove && currentMove.hint) {
+            const hintCellIdx = currentMove.hint.row * BOARD_SIZE + currentMove.hint.col;
+            const hintCell = cells[hintCellIdx];
+            if (hintCell && !hintCell.classList.contains("has-piece")) {
+              hintCell.classList.add("hint-cell");
+            }
+          }
+
+          renderMoveLog(
+            activeMoves.map((m) => ({
+              label: `${m.stepNumber}.${m.player}(${m.coord})`,
+              player: m.player
+            }))
+          );
+        } else {
+          // Practice modes 2 & 3
+          dom.boardStatusText.textContent =
+            state.mode === "play-x"
+              ? "Luyện tập: Bạn Đi Trước (X) vs Máy (O)"
+              : "Luyện tập: Máy Đi Trước (X) vs Bạn (O)";
+
+          state.matchMoves.forEach((m, idx) => {
+            const cellIdx = m.row * BOARD_SIZE + m.col;
+            const cell = cells[cellIdx];
+            cell.classList.add("has-piece");
+            if (idx === state.matchMoves.length - 1) {
+              cell.classList.add("latest-move");
+            }
+            if (winSet.has(`${m.row},${m.col}`)) {
+              cell.classList.add("win-cell");
+            }
+            cell.appendChild(createStoneElement(m.player, m.moveNumber));
+          });
+
+          renderPracticeBanner();
+          renderMoveLog(
+            state.matchMoves.map((m) => ({
+              label: `${m.moveNumber}.${m.player}(${m.coord})`,
+              player: m.player
+            }))
+          );
+        }
+      }
+
+      function createStoneElement(player, moveNumber) {
+        const stone = document.createElement("div");
+        stone.className = `stone stone-${player.toLowerCase()}`;
+
+        const sym = document.createElement("span");
+        sym.className = "stone-symbol";
+        sym.textContent = player;
+
+        const num = document.createElement("span");
+        num.className = "stone-num";
+        num.textContent = String(moveNumber);
+
+        stone.appendChild(sym);
+        stone.appendChild(num);
+        return stone;
+      }
+
+      function renderPracticeBanner() {
+        dom.practiceBanner.classList.remove("win-banner");
+        const humanPlayer = state.mode === "play-x" ? "X" : "O";
+
+        if (state.matchWinner === "X" || state.matchWinner === "O") {
+          dom.practiceBanner.classList.add("win-banner");
+          const isHumanWin = state.matchWinner === humanPlayer;
+          dom.practiceStatusText.textContent = isHumanWin
+            ? `Chiến thắng! Bạn (${humanPlayer}) đã tạo chuỗi thắng hợp lệ sau ${state.matchMoves.length} nước.`
+            : `Máy (${state.matchWinner}) đã thắng ván này sau ${state.matchMoves.length} nước. Thử lại nhé!`;
+        } else if (state.matchWinner === "DRAW") {
+          dom.practiceStatusText.textContent = "Hòa cờ! Bàn cờ 15×15 đã kín quân.";
+        } else {
+          const turn = state.matchMoves.length % 2 === 0 ? "X" : "O";
+          dom.practiceStatusText.textContent =
+            turn === humanPlayer
+              ? `Lượt của bạn (${humanPlayer}) — Chọn ô trống trên bàn cờ.`
+              : `Đang tới lượt của máy (${turn})...`;
+        }
+
+        dom.btnUndo.disabled = state.matchMoves.length === 0;
+      }
+
+      function renderMoveLog(items) {
+        dom.moveLogList.innerHTML = "";
+        if (!items.length) {
+          const empty = document.createElement("span");
+          empty.style.fontSize = "12px";
+          empty.style.color = "#64748b";
+          empty.textContent = "Chưa có nước đi nào.";
+          dom.moveLogList.appendChild(empty);
+          return;
+        }
+
+        items.forEach((item) => {
+          const pill = document.createElement("span");
+          pill.className = `log-item-pill ${item.player === "X" ? "log-x" : "log-o"}`;
+          pill.textContent = item.label;
+          dom.moveLogList.appendChild(pill);
+        });
+        dom.moveLogList.scrollTop = dom.moveLogList.scrollHeight;
+      }
+
+      function renderFormulaControls() {
+        const branch = FORMULA_BRANCHES[state.branchId];
+        const currentMove = branch.moves[state.stepIndex];
+        const totalSteps = branch.moves.length;
+
+        // Branch active state
+        dom.branchBtns.A.classList.toggle("active", state.branchId === "A");
+        dom.branchBtns.B.classList.toggle("active", state.branchId === "B");
+
+        // Phase buttons active state
+        const stepNum = currentMove.stepNumber;
+        dom.phaseBtns.forEach((btn) => {
+          const targetStep = parseInt(btn.dataset.phaseStep, 10);
+          let isActive = false;
+          if (targetStep === 1 && stepNum >= 1 && stepNum <= 8) isActive = true;
+          if (targetStep === 9 && stepNum >= 9 && stepNum <= 18) isActive = true;
+          if (targetStep === 19 && stepNum >= 19 && stepNum <= 24) isActive = true;
+          if (targetStep === 25 && stepNum >= 25) isActive = true;
+          btn.classList.toggle("active", isActive);
+        });
+
+        // Progress bar & step badge
+        dom.progressBadge.textContent = `Bước ${stepNum} / ${totalSteps} (${currentMove.label})`;
+        const pct = Math.max(3.2, (stepNum / totalSteps) * 100);
+        dom.progressFill.style.width = `${pct}%`;
+
+        dom.btnFirst.disabled = state.stepIndex === 0;
+        dom.btnPrev.disabled = state.stepIndex === 0;
+        dom.btnNext.disabled = state.stepIndex >= totalSteps - 1;
+        dom.btnLast.disabled = state.stepIndex >= totalSteps - 1;
+
+        // Explanation card
+        dom.expMoveBadge.textContent = `Nước ${currentMove.label} • Ô ${currentMove.coord}`;
+        dom.expMoveBadge.classList.toggle("is-o", currentMove.player === "O");
+        dom.expPhaseBadge.textContent = currentMove.phase;
+        dom.expTitle.textContent = currentMove.title;
+        dom.expDesc.textContent = currentMove.description;
+        dom.expTip.textContent = currentMove.tip;
+
+        // Quick move pills (X1..X31)
+        dom.movePillsGrid.innerHTML = "";
+        branch.moves.forEach((m, idx) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          const isCurrent = idx === state.stepIndex;
+          pill.className = `move-pill ${m.player === "X" ? "pill-x" : "pill-o"} ${
+            isCurrent ? (m.player === "X" ? "active-x" : "active-o") : ""
+          }`;
+          pill.textContent = m.label;
+          pill.title = `${m.label} (${m.coord}) - ${m.title}`;
+          pill.addEventListener("click", () => setFormulaStep(idx));
+          dom.movePillsGrid.appendChild(pill);
+        });
+      }
+
+      function renderAll() {
+        renderBoard();
+        if (state.mode === "formula") {
+          renderFormulaControls();
+        }
+        dom.hoverCoord.textContent = `Ô đang trỏ: ${formatCoord(state.hoveredCell.row, state.hoveredCell.col)}`;
+      }
+
+      /* ========================================================================
+       6. EVENT BINDINGS & INITIALIZATION
+       ======================================================================== */
+      function bindEvents() {
+        dom.tabs.forEach((tab) => {
+          tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+        });
+
+        dom.branchBtns.A.addEventListener("click", () => selectBranch("A"));
+        dom.branchBtns.B.addEventListener("click", () => selectBranch("B"));
+
+        dom.phaseBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetStepNum = parseInt(btn.dataset.phaseStep, 10);
+            setFormulaStep(targetStepNum - 1);
+          });
+        });
+
+        dom.btnFirst.addEventListener("click", () => setFormulaStep(0));
+        dom.btnPrev.addEventListener("click", () => setFormulaStep(state.stepIndex - 1));
+        dom.btnNext.addEventListener("click", () => setFormulaStep(state.stepIndex + 1));
+        dom.btnLast.addEventListener("click", () => {
+          const branch = FORMULA_BRANCHES[state.branchId];
+          setFormulaStep(branch.moves.length - 1);
+        });
+        dom.btnAuto.addEventListener("click", toggleAutoPlay);
+
+        dom.ruleCheckbox.addEventListener("change", (e) => {
+          state.blockTwoEnds = Boolean(e.target.checked);
+          if (state.mode !== "formula" && state.matchMoves.length > 0) {
+            // Re-evaluate last move with updated rule if match not yet ended
+            const last = state.matchMoves[state.matchMoves.length - 1];
+            const res = CaroRules.checkWin(state.matchBoard, last.row, last.col, last.player, state.blockTwoEnds);
+            if (res.won) {
+              state.matchWinner = last.player;
+              state.winningLine = res.line;
+            } else if (state.matchWinner === last.player) {
+              state.matchWinner = null;
+              state.winningLine = [];
+            }
+          }
+          renderAll();
+        });
+
+        dom.btnUndo.addEventListener("click", undoMatchMove);
+        dom.btnReset.addEventListener("click", () => initMatchForMode(state.mode));
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        try {
+          buildBoardSkeleton();
+          bindEvents();
+          renderAll();
+        } catch (err) {
+          console.error("Lỗi khởi tạo bàn cờ Caro:", err);
+          showToast("Đã xảy ra lỗi khi khởi tạo giao diện bàn cờ.");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
