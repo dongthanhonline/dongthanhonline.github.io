@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C# Code Replace &amp; Rollback Tool</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Theme Variables (Zero External Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-app: #0d1117;
+      --bg-panel: #161b22;
+      --bg-panel-alt: #1c2129;
+      --bg-input: #0b0f14;
+      --bg-hover: #21262d;
+      --border: #30363d;
+      --border-subtle: #21262d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent: #2f81f7;
+      --accent-hover: #388bfd;
+      --accent-subtle: rgba(47, 129, 247, 0.14);
+      --success: #2ea043;
+      --success-hover: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --danger-subtle: rgba(248, 81, 73, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f6f8fa;
+      --bg-panel: #ffffff;
+      --bg-panel-alt: #f3f4f6;
+      --bg-input: #ffffff;
+      --bg-hover: #eaeef2;
+      --border: #d0d7de;
+      --border-subtle: #e5e7eb;
+      --text-primary: #1f2328;
+      --text-secondary: #57606a;
+      --text-muted: #6e7781;
+      --accent: #0969da;
+      --accent-hover: #0a58ca;
+      --accent-subtle: rgba(9, 105, 218, 0.1);
+      --success: #1a7f37;
+      --success-hover: #2da44e;
+      --warning: #9a6700;
+      --danger: #cf222e;
+      --danger-subtle: rgba(207, 34, 46, 0.1);
+      --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.08);
+      --shadow-md: 0 8px 24px rgba(31, 35, 40, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* ==========================================================================
+       Layout Shell (Viewport-Fitting Unified Bar + 50/50 Split Editors)
+       ========================================================================== */
+    .app-shell {
+      height: 100vh;
+      max-height: 100vh;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 4px;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-subtle);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .control-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .workspace-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .chip.accent {
+      background: var(--accent-subtle);
+      color: var(--accent);
+      border-color: rgba(47, 129, 247, 0.35);
+    }
+
+    .chip.success {
+      background: rgba(46, 160, 67, 0.16);
+      color: var(--success-hover);
+      border-color: rgba(46, 160, 67, 0.45);
+    }
+
+    .chip.error {
+      background: var(--danger-subtle);
+      color: var(--danger);
+      border-color: rgba(248, 81, 73, 0.45);
+    }
+
+    .panel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       Buttons & Inputs
+       ========================================================================== */
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.06s ease;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-hover);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    button.success:hover:not(:disabled) {
+      background: var(--success-hover);
+      border-color: var(--success-hover);
+    }
+
+    button.danger-ghost {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 4px 7px;
+    }
+
+    button.danger-ghost:hover:not(:disabled) {
+      background: var(--danger-subtle);
+      border-color: rgba(248, 81, 73, 0.35);
+    }
+
+    button.sm {
+      padding: 3px 8px;
+      font-size: 11.5px;
+    }
+
+    input[type="text"], textarea.code-area, textarea.json-area {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    input[type="text"]:focus, textarea.code-area:focus, textarea.json-area:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="text"].mapping-input {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-panel-alt);
+      white-space: nowrap;
+    }
+
+    .checkbox-label input {
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       Code Editors & Dropzone
+       ========================================================================== */
+    .dropzone-wrap {
+      position: relative;
+      padding: 8px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .dropzone-wrap.drag-over::after {
+      content: "Drop a .cs / code file here to import";
+      position: absolute;
+      inset: 8px;
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius-md);
+      background: var(--accent-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    textarea.code-area {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      resize: none;
+      padding: 12px;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+
+    .panel-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-panel-alt);
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .filename-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filename-group input[type="text"] {
+      width: 170px;
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       JSON Config Modal (Table + Raw JSON)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(820px, 100%);
+      max-height: 90vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+    }
+
+    .tab-btn {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: none;
+      background: var(--bg-panel-alt);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .mapping-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 84px;
+      gap: 8px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .mapping-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 84px;
+      gap: 8px;
+      align-items: center;
+      padding: 6px;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .mapping-row.duplicate-warning {
+      border-color: var(--warning);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      padding: 4px 6px;
+      font-size: 11px;
+      line-height: 1;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    textarea.json-area {
+      min-height: 300px;
+      padding: 12px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .modal-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      min-height: 18px;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-panel-alt);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .app-shell {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      textarea.code-area {
+        min-height: 320px;
+      }
+
+      .control-divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Single Shared Top Control / Action Bar -->
+    <header class="topbar" aria-label="Shared control bar">
+      <div class="brand">
+        <div class="brand-badge">C#</div>
+        <h1>Replace &amp; Rollback</h1>
+      </div>
+
+      <div class="control-bar">
+        <button id="btnImportCode" type="button" class="sm">Import File</button>
+        <button id="btnReplace" type="button" class="sm primary">Replace</button>
+        <button id="btnRollback" type="button" class="sm success">Rollback</button>
+
+        <label class="checkbox-label" title="Match whole words/identifiers only (still case-sensitive)">
+          <input id="chkWholeWord" type="checkbox" />
+          Whole Word
+        </label>
+
+        <span class="control-divider" aria-hidden="true"></span>
+
+        <button id="btnOpenJsonModal" type="button" class="sm">Config JSON</button>
+        <button id="btnImportJson" type="button" class="sm">Import JSON</button>
+        <button id="btnExportJson" type="button" class="sm">Export JSON</button>
+
+        <span class="control-divider" aria-hidden="true"></span>
+
+        <button id="btnCopyOutput" type="button" class="sm">Copy Output</button>
+        <button id="btnExportCs" type="button" class="sm primary">Export .cs</button>
+        <button id="btnUseAsInput" type="button" class="sm">Use as Input</button>
+
+        <span class="control-divider" aria-hidden="true"></span>
+
+        <button id="btnThemeToggle" type="button" class="sm" title="Toggle Dark/Light theme">Dark</button>
+        <span id="statusPill" class="chip accent" role="status" aria-live="polite">Ready · 0 matches</span>
+      </div>
+    </header>
+
+    <!-- Main 50/50 Side-by-Side Editor Area -->
+    <main class="workspace-grid">
+      <!-- Left 50%: Input -->
+      <section class="panel" aria-label="Input code">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Input Code</h2>
+            <span id="inputFileBadge" class="chip">Program.cs</span>
+            <span id="inputStats" class="chip">0 lines · 0 chars</span>
+          </div>
+          <div class="panel-toolbar">
+            <button id="btnLoadSample" type="button" class="sm">Sample C#</button>
+            <button id="btnClearInput" type="button" class="sm">Clear</button>
+          </div>
+        </div>
+
+        <div id="inputDropzone" class="dropzone-wrap">
+          <textarea
+            id="inputCode"
+            class="code-area"
+            spellcheck="false"
+            placeholder="Paste C# code here, or drag and drop a .cs / .txt file..."
+          ></textarea>
+        </div>
+
+        <div class="panel-footer">
+          <div class="filename-group">
+            <label for="baseFileName">Export name:</label>
+            <input id="baseFileName" type="text" value="Program" aria-label="Export file name without extension" />
+            <span class="chip">.cs</span>
+          </div>
+          <span>Drag &amp; drop file to import</span>
+        </div>
+      </section>
+
+      <!-- Right 50%: Output -->
+      <section class="panel" aria-label="Output code">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 class="panel-title">Output Code</h2>
+            <span id="matchSummaryBadge" class="chip">Not run</span>
+            <span id="outputStats" class="chip">0 lines · 0 chars</span>
+          </div>
+          <div class="panel-toolbar">
+            <label class="checkbox-label" style="border:none; background:none; padding:0;" title="Allow editing Output directly">
+              <input id="chkEditableOutput" type="checkbox" />
+              Editable
+            </label>
+          </div>
+        </div>
+
+        <div class="dropzone-wrap">
+          <textarea
+            id="outputCode"
+            class="code-area"
+            spellcheck="false"
+            readonly
+            placeholder="Replace or Rollback output will appear here..."
+          ></textarea>
+        </div>
+
+        <div class="panel-footer">
+          <span id="lastOperationLabel">Case-sensitive · Single-pass longest match</span>
+          <span id="copyFeedback" aria-live="polite"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="codeFileInput" type="file" accept=".cs,.txt,.json,.config,.xml,.log,*/*" hidden />
+  <input id="jsonFileInput" type="file" accept=".json,application/json" hidden />
+
+  <!-- JSON Config Modal (Table + Raw JSON Editor) -->
+  <div id="jsonModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h2 id="jsonModalTitle">JSON Mapping Config</h2>
+          <span id="mappingCountChip" class="chip">0 rules</span>
+        </div>
+        <button id="btnCloseJsonModal" type="button" class="sm">Close</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button id="tabTableView" type="button" class="sm tab-btn active" role="tab" aria-selected="true">Rule Table</button>
+        <button id="tabJsonView" type="button" class="sm tab-btn" role="tab" aria-selected="false">Raw JSON</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Table Tab -->
+        <div id="tableViewPane" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:12px; color:var(--text-secondary);">
+              Auto-saved to <code>localStorage</code> on edit.
+            </span>
+            <div style="display:flex; gap:6px;">
+              <button id="btnAddMapping" type="button" class="sm primary">+ Add Row</button>
+              <button id="btnResetConfig" type="button" class="sm">Default</button>
+            </div>
+          </div>
+
+          <div class="mapping-headers">
+            <span>original</span>
+            <span>new</span>
+            <span style="text-align:right;">order / delete</span>
+          </div>
+          <div id="mappingsList"></div>
+          <div id="configWarning" style="font-size:12px; color:var(--warning);"></div>
+        </div>
+
+        <!-- Raw JSON Tab -->
+        <div id="jsonViewPane" style="display:none; flex-direction:column; gap:8px;">
+          <p style="margin:0; font-size:12.5px; color:var(--text-secondary);">
+            Format: <code>[{"original":"Text1", "new":"Text2"}, {"original":"Text3", "new":"Text4"}]</code>
+          </p>
+          <textarea id="jsonEditorArea" class="json-area" spellcheck="false"></textarea>
+        </div>
+
+        <div id="jsonModalError" class="modal-error"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display:flex; gap:6px;">
+          <button id="btnFormatJson" type="button" class="sm">Format JSON</button>
+          <button id="btnModalExportJson" type="button" class="sm">Export JSON</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCancelJsonModal" type="button" class="sm">Cancel</button>
+          <button id="btnApplyJsonModal" type="button" class="sm primary">Apply &amp; Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ========================================================================
+      // Constants & Storage Keys
+      // ========================================================================
+      const STORAGE_KEYS = {
+        CONFIG: "csharp_replacer_config_v1",
+        THEME: "csharp_replacer_theme_v1",
+        INPUT: "csharp_replacer_input_v1",
+        FILENAME: "csharp_replacer_filename_v1",
+        WHOLE_WORD: "csharp_replacer_whole_word_v1"
+      };
+
+      const DEFAULT_CONFIG = [
+        { original: "Text1", new: "Text2" },
+        { original: "Text3", new: "Text4" }
+      ];
+
+      const SAMPLE_CSHARP = `using System;
+
+namespace LegacyService
+{
+    public class Text1Processor
+    {
+        public string Run(string Text1, string Text3)
+        {
+            var combined = Text1 + " - " + Text3;
+            var text1Lower = combined.ToLowerInvariant();
+            return combined + " (" + text1Lower + ")";
+        }
+    }
+}`;
+
+      // ========================================================================
+      // Application State
+      // ========================================================================
+      const state = {
+        mappings: [],
+        baseFileName: "Program",
+        wholeWord: false,
+        theme: "dark",
+        activeModalTab: "table"
+      };
+
+      // ========================================================================
+      // DOM References
+      // ========================================================================
+      const dom = {
+        inputCode: document.getElementById("inputCode"),
+        outputCode: document.getElementById("outputCode"),
+        baseFileName: document.getElementById("baseFileName"),
+        inputFileBadge: document.getElementById("inputFileBadge"),
+        chkWholeWord: document.getElementById("chkWholeWord"),
+        chkEditableOutput: document.getElementById("chkEditableOutput"),
+        mappingsList: document.getElementById("mappingsList"),
+        mappingCountChip: document.getElementById("mappingCountChip"),
+        configWarning: document.getElementById("configWarning"),
+        inputStats: document.getElementById("inputStats"),
+        outputStats: document.getElementById("outputStats"),
+        matchSummaryBadge: document.getElementById("matchSummaryBadge"),
+        lastOperationLabel: document.getElementById("lastOperationLabel"),
+        copyFeedback: document.getElementById("copyFeedback"),
+        statusPill: document.getElementById("statusPill"),
+        inputDropzone: document.getElementById("inputDropzone"),
+        codeFileInput: document.getElementById("codeFileInput"),
+        jsonFileInput: document.getElementById("jsonFileInput"),
+        btnImportCode: document.getElementById("btnImportCode"),
+        btnLoadSample: document.getElementById("btnLoadSample"),
+        btnClearInput: document.getElementById("btnClearInput"),
+        btnReplace: document.getElementById("btnReplace"),
+        btnRollback: document.getElementById("btnRollback"),
+        btnCopyOutput: document.getElementById("btnCopyOutput"),
+        btnExportCs: document.getElementById("btnExportCs"),
+        btnUseAsInput: document.getElementById("btnUseAsInput"),
+        btnAddMapping: document.getElementById("btnAddMapping"),
+        btnResetConfig: document.getElementById("btnResetConfig"),
+        btnImportJson: document.getElementById("btnImportJson"),
+        btnExportJson: document.getElementById("btnExportJson"),
+        btnModalExportJson: document.getElementById("btnModalExportJson"),
+        btnOpenJsonModal: document.getElementById("btnOpenJsonModal"),
+        btnThemeToggle: document.getElementById("btnThemeToggle"),
+        jsonModalBackdrop: document.getElementById("jsonModalBackdrop"),
+        tabTableView: document.getElementById("tabTableView"),
+        tabJsonView: document.getElementById("tabJsonView"),
+        tableViewPane: document.getElementById("tableViewPane"),
+        jsonViewPane: document.getElementById("jsonViewPane"),
+        jsonEditorArea: document.getElementById("jsonEditorArea"),
+        jsonModalError: document.getElementById("jsonModalError"),
+        btnCloseJsonModal: document.getElementById("btnCloseJsonModal"),
+        btnCancelJsonModal: document.getElementById("btnCancelJsonModal"),
+        btnFormatJson: document.getElementById("btnFormatJson"),
+        btnApplyJsonModal: document.getElementById("btnApplyJsonModal")
+      };
+
+      // ========================================================================
+      // Persistence & Validation Helpers
+      // ========================================================================
+      function safeStorageGet(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch {
+          return null;
+        }
+      }
+
+      function safeStorageSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch {
+          // Ignore quota/storage errors in restricted contexts
+        }
+      }
+
+      function parseAndValidateConfig(rawJson) {
+        const parsed = JSON.parse(rawJson);
+        if (!Array.isArray(parsed)) {
+          throw new Error("Config JSON must be an array of { original, new } objects.");
+        }
+        return parsed.map((item, idx) => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) {
+            throw new Error(`Item at index ${idx} must be an object.`);
+          }
+          if (typeof item.original !== "string" || typeof item.new !== "string") {
+            throw new Error(`Item at index ${idx} must have string "original" and "new" fields.`);
+          }
+          return {
+            original: item.original,
+            new: item.new
+          };
+        });
+      }
+
+      function saveConfig() {
+        safeStorageSet(STORAGE_KEYS.CONFIG, JSON.stringify(state.mappings));
+      }
+
+      function loadInitialState() {
+        const savedTheme = safeStorageGet(STORAGE_KEYS.THEME);
+        if (savedTheme === "light" || savedTheme === "dark") {
+          state.theme = savedTheme;
+        }
+        applyTheme(state.theme);
+
+        const savedConfig = safeStorageGet(STORAGE_KEYS.CONFIG);
+        if (savedConfig) {
+          try {
+            state.mappings = parseAndValidateConfig(savedConfig);
+          } catch {
+            state.mappings = DEFAULT_CONFIG.map((d) => ({ ...d }));
+          }
+        } else {
+          state.mappings = DEFAULT_CONFIG.map((d) => ({ ...d }));
+          saveConfig();
+        }
+
+        const savedInput = safeStorageGet(STORAGE_KEYS.INPUT);
+        dom.inputCode.value = typeof savedInput === "string" && savedInput.length > 0 ? savedInput : SAMPLE_CSHARP;
+
+        const savedFilename = safeStorageGet(STORAGE_KEYS.FILENAME);
+        if (savedFilename) {
+          state.baseFileName = savedFilename;
+          dom.baseFileName.value = savedFilename;
+          dom.inputFileBadge.textContent = `${savedFilename}.cs`;
+        }
+
+        const savedWholeWord = safeStorageGet(STORAGE_KEYS.WHOLE_WORD);
+        if (savedWholeWord === "true") {
+          state.wholeWord = true;
+          dom.chkWholeWord.checked = true;
+        }
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        dom.btnThemeToggle.textContent = theme === "dark" ? "Dark" : "Light";
+        safeStorageSet(STORAGE_KEYS.THEME, theme);
+      }
+
+      // ========================================================================
+      // Core Replacement & Rollback Engine (Case-Sensitive, Collision-Safe)
+      // ========================================================================
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function isIdentifierChar(ch) {
+        return /[A-Za-z0-9_]/.test(ch);
+      }
+
+      function transformCode(source, mappings, mode, wholeWord) {
+        const pairMap = new Map();
+        const perRuleCounts = [];
+
+        mappings.forEach((rule, index) => {
+          const from = mode === "replace" ? rule.original : rule.new;
+          const to = mode === "replace" ? rule.new : rule.original;
+          perRuleCounts.push({ index, from, to, count: 0 });
+          if (from.length > 0 && !pairMap.has(from)) {
+            pairMap.set(from, { to, ruleIndex: index });
+          }
+        });
+
+        if (pairMap.size === 0) {
+          return { output: source, totalMatches: 0, perRuleCounts };
+        }
+
+        const keys = Array.from(pairMap.keys()).sort((a, b) => b.length - a.length);
+        const alternation = keys.map(escapeRegExp).join("|");
+        const pattern = wholeWord
+          ? `(?<![A-Za-z0-9_])(?:${alternation})(?![A-Za-z0-9_])`
+          : `(?:${alternation})`;
+
+        let regex;
+        try {
+          regex = new RegExp(pattern, "g");
+        } catch {
+          regex = new RegExp(`(?:${alternation})`, "g");
+          return transformWithFallbackBoundary(source, regex, pairMap, perRuleCounts, wholeWord);
+        }
+
+        let totalMatches = 0;
+        const output = source.replace(regex, (matched) => {
+          const entry = pairMap.get(matched);
+          if (!entry) return matched;
+          totalMatches += 1;
+          perRuleCounts[entry.ruleIndex].count += 1;
+          return entry.to;
+        });
+
+        return { output, totalMatches, perRuleCounts };
+      }
+
+      function transformWithFallbackBoundary(source, regex, pairMap, perRuleCounts, wholeWord) {
+        let totalMatches = 0;
+        const output = source.replace(regex, (matched, offset, fullStr) => {
+          if (wholeWord) {
+            const before = offset > 0 ? fullStr[offset - 1] : "";
+            const after = offset + matched.length < fullStr.length ? fullStr[offset + matched.length] : "";
+            if (isIdentifierChar(before) || isIdentifierChar(after)) {
+              return matched;
+            }
+          }
+          const entry = pairMap.get(matched);
+          if (!entry) return matched;
+          totalMatches += 1;
+          perRuleCounts[entry.ruleIndex].count += 1;
+          return entry.to;
+        });
+        return { output, totalMatches, perRuleCounts };
+      }
+
+      function runOperation(mode) {
+        const result = transformCode(dom.inputCode.value, state.mappings, mode, state.wholeWord);
+        dom.outputCode.value = result.output;
+        updateStats();
+
+        const modeShort = mode === "replace" ? "Replace" : "Rollback";
+        const breakdown = result.perRuleCounts
+          .filter((r) => r.from.length > 0)
+          .map((r) => `${r.from}→${r.to}:${r.count}`)
+          .join(" · ");
+
+        setStatusPill(
+          result.totalMatches > 0 ? "success" : "accent",
+          `${modeShort} · ${result.totalMatches} matches`,
+          breakdown || `${modeShort} complete`
+        );
+
+        dom.matchSummaryBadge.textContent = `${modeShort}: ${result.totalMatches} matches`;
+        dom.matchSummaryBadge.className = `chip ${result.totalMatches > 0 ? "success" : ""}`;
+        dom.lastOperationLabel.textContent = breakdown || "No matching rules";
+      }
+
+      // ========================================================================
+      // UI Helpers & Modal Mapping Rendering
+      // ========================================================================
+      function setStatusPill(type, pillText, titleText = "") {
+        dom.statusPill.className = `chip ${type}`;
+        dom.statusPill.textContent = pillText;
+        dom.statusPill.title = titleText || pillText;
+      }
+
+      function updateStats() {
+        const inText = dom.inputCode.value;
+        const outText = dom.outputCode.value;
+        const inLines = inText ? inText.split(/\r\n|\r|\n/).length : 0;
+        const outLines = outText ? outText.split(/\r\n|\r|\n/).length : 0;
+
+        dom.inputStats.textContent = `${inLines} lines · ${inText.length} chars`;
+        dom.outputStats.textContent = `${outLines} lines · ${outText.length} chars`;
+        dom.mappingCountChip.textContent = `${state.mappings.length} rules`;
+      }
+
+      function updateConfigWarning() {
+        const origCounts = new Map();
+        const newCounts = new Map();
+        let dup = false;
+        for (const m of state.mappings) {
+          if (m.original) {
+            const c = (origCounts.get(m.original) || 0) + 1;
+            origCounts.set(m.original, c);
+            if (c > 1) dup = true;
+          }
+          if (m.new) {
+            const c = (newCounts.get(m.new) || 0) + 1;
+            newCounts.set(m.new, c);
+            if (c > 1) dup = true;
+          }
+        }
+        dom.configWarning.textContent = dup ? "Warning: duplicate original or new keys detected." : "";
+      }
+
+      function renderMappings() {
+        dom.mappingsList.innerHTML = "";
+
+        if (state.mappings.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No rules yet. Click '+ Add Row' or switch to the Raw JSON tab.";
+          dom.mappingsList.appendChild(empty);
+          updateConfigWarning();
+          updateStats();
+          return;
+        }
+
+        const origCounts = new Map();
+        const newCounts = new Map();
+        state.mappings.forEach((m) => {
+          if (m.original) origCounts.set(m.original, (origCounts.get(m.original) || 0) + 1);
+          if (m.new) newCounts.set(m.new, (newCounts.get(m.new) || 0) + 1);
+        });
+
+        state.mappings.forEach((rule, idx) => {
+          const isDup =
+            (rule.original && origCounts.get(rule.original) > 1) ||
+            (rule.new && newCounts.get(rule.new) > 1);
+
+          const row = document.createElement("div");
+          row.className = `mapping-row${isDup ? " duplicate-warning" : ""}`;
+
+          const origInput = document.createElement("input");
+          origInput.type = "text";
+          origInput.className = "mapping-input";
+          origInput.value = rule.original;
+          origInput.placeholder = "original";
+          origInput.addEventListener("input", (e) => {
+            state.mappings[idx].original = e.target.value;
+            saveConfig();
+            updateConfigWarning();
+          });
+
+          const newInput = document.createElement("input");
+          newInput.type = "text";
+          newInput.className = "mapping-input";
+          newInput.value = rule.new;
+          newInput.placeholder = "new";
+          newInput.addEventListener("input", (e) => {
+            state.mappings[idx].new = e.target.value;
+            saveConfig();
+            updateConfigWarning();
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "row-actions";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "icon-btn";
+          upBtn.textContent = "↑";
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener("click", () => {
+            [state.mappings[idx - 1], state.mappings[idx]] = [state.mappings[idx], state.mappings[idx - 1]];
+            saveConfig();
+            renderMappings();
+          });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "icon-btn";
+          downBtn.textContent = "↓";
+          downBtn.disabled = idx === state.mappings.length - 1;
+          downBtn.addEventListener("click", () => {
+            [state.mappings[idx + 1], state.mappings[idx]] = [state.mappings[idx], state.mappings[idx + 1]];
+            saveConfig();
+            renderMappings();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger-ghost";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            state.mappings.splice(idx, 1);
+            saveConfig();
+            renderMappings();
+          });
+
+          actions.append(upBtn, downBtn, delBtn);
+          row.append(origInput, newInput, actions);
+          dom.mappingsList.appendChild(row);
+        });
+
+        updateConfigWarning();
+        updateStats();
+      }
+
+      // ========================================================================
+      // File Import / Export & Clipboard
+      // ========================================================================
+      function stripExtension(filename) {
+        const lastDot = filename.lastIndexOf(".");
+        return lastDot > 0 ? filename.slice(0, lastDot) : filename;
+      }
+
+      function handleCodeFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          dom.inputCode.value = String(reader.result || "");
+          safeStorageSet(STORAGE_KEYS.INPUT, dom.inputCode.value);
+
+          const baseName = stripExtension(file.name) || "Program";
+          state.baseFileName = baseName;
+          dom.baseFileName.value = baseName;
+          dom.inputFileBadge.textContent = file.name;
+          safeStorageSet(STORAGE_KEYS.FILENAME, baseName);
+
+          updateStats();
+          setStatusPill("accent", `Imported ${file.name}`);
+        };
+        reader.onerror = () => {
+          setStatusPill("error", "Failed to read file");
+        };
+        reader.readAsText(file);
+      }
+
+      function downloadTextFile(filename, content, mimeType = "text/plain;charset=utf-8") {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function copyOutputToClipboard() {
+        const text = dom.outputCode.value;
+        if (!text) {
+          setStatusPill("accent", "Output is empty");
+          return;
+        }
+
+        const showCopied = () => {
+          dom.copyFeedback.textContent = "Copied Output!";
+          setTimeout(() => {
+            dom.copyFeedback.textContent = "";
+          }, 2000);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(showCopied, () => fallbackCopy(text, showCopied));
+        } else {
+          fallbackCopy(text, showCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+          onDone();
+        } catch {
+          setStatusPill("error", "Copy failed");
+        }
+      }
+
+      // ========================================================================
+      // JSON Modal Logic
+      // ========================================================================
+      function switchModalTab(tab) {
+        state.activeModalTab = tab;
+        dom.jsonModalError.textContent = "";
+        const isTable = tab === "table";
+        dom.tabTableView.classList.toggle("active", isTable);
+        dom.tabJsonView.classList.toggle("active", !isTable);
+        dom.tabTableView.setAttribute("aria-selected", String(isTable));
+        dom.tabJsonView.setAttribute("aria-selected", String(!isTable));
+        dom.tableViewPane.style.display = isTable ? "flex" : "none";
+        dom.jsonViewPane.style.display = isTable ? "none" : "flex";
+
+        if (!isTable) {
+          dom.jsonEditorArea.value = JSON.stringify(state.mappings, null, 2);
+        } else {
+          renderMappings();
+        }
+      }
+
+      function openJsonModal() {
+        dom.jsonModalError.textContent = "";
+        dom.jsonEditorArea.value = JSON.stringify(state.mappings, null, 2);
+        renderMappings();
+        switchModalTab("table");
+        dom.jsonModalBackdrop.classList.add("open");
+      }
+
+      function closeJsonModal() {
+        dom.jsonModalBackdrop.classList.remove("open");
+      }
+
+      function formatJsonModal() {
+        try {
+          const validated = parseAndValidateConfig(dom.jsonEditorArea.value);
+          dom.jsonEditorArea.value = JSON.stringify(validated, null, 2);
+          dom.jsonModalError.textContent = "";
+        } catch (err) {
+          dom.jsonModalError.textContent = err.message || "Invalid JSON";
+        }
+      }
+
+      function applyJsonModal() {
+        try {
+          if (state.activeModalTab === "json") {
+            state.mappings = parseAndValidateConfig(dom.jsonEditorArea.value);
+          }
+          saveConfig();
+          renderMappings();
+          closeJsonModal();
+          setStatusPill("success", `Saved ${state.mappings.length} rules`);
+        } catch (err) {
+          dom.jsonModalError.textContent = err.message || "Invalid JSON";
+        }
+      }
+
+      // ========================================================================
+      // Event Listeners
+      // ========================================================================
+      function bindEvents() {
+        dom.inputCode.addEventListener("input", () => {
+          safeStorageSet(STORAGE_KEYS.INPUT, dom.inputCode.value);
+          updateStats();
+        });
+
+        dom.outputCode.addEventListener("input", updateStats);
+
+        dom.chkEditableOutput.addEventListener("change", () => {
+          dom.outputCode.readOnly = !dom.chkEditableOutput.checked;
+        });
+
+        dom.baseFileName.addEventListener("input", () => {
+          state.baseFileName = dom.baseFileName.value;
+          const clean = (state.baseFileName || "Program").trim().replace(/\.cs$/i, "") || "Program";
+          dom.inputFileBadge.textContent = `${clean}.cs`;
+          safeStorageSet(STORAGE_KEYS.FILENAME, state.baseFileName);
+        });
+
+        dom.chkWholeWord.addEventListener("change", () => {
+          state.wholeWord = dom.chkWholeWord.checked;
+          safeStorageSet(STORAGE_KEYS.WHOLE_WORD, String(state.wholeWord));
+        });
+
+        dom.btnImportCode.addEventListener("click", () => dom.codeFileInput.click());
+        dom.codeFileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          handleCodeFile(file);
+          e.target.value = "";
+        });
+
+        ["dragenter", "dragover"].forEach((eventName) => {
+          dom.inputDropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dom.inputDropzone.classList.add("drag-over");
+          });
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+          dom.inputDropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dom.inputDropzone.classList.remove("drag-over");
+          });
+        });
+
+        dom.inputDropzone.addEventListener("drop", (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length > 0) handleCodeFile(files[0]);
+        });
+
+        dom.btnLoadSample.addEventListener("click", () => {
+          dom.inputCode.value = SAMPLE_CSHARP;
+          safeStorageSet(STORAGE_KEYS.INPUT, SAMPLE_CSHARP);
+          updateStats();
+          setStatusPill("accent", "Loaded sample C#");
+        });
+
+        dom.btnClearInput.addEventListener("click", () => {
+          dom.inputCode.value = "";
+          safeStorageSet(STORAGE_KEYS.INPUT, "");
+          updateStats();
+        });
+
+        dom.btnReplace.addEventListener("click", () => runOperation("replace"));
+        dom.btnRollback.addEventListener("click", () => runOperation("rollback"));
+
+        dom.btnCopyOutput.addEventListener("click", copyOutputToClipboard);
+
+        dom.btnExportCs.addEventListener("click", () => {
+          const content = dom.outputCode.value;
+          if (!content) {
+            setStatusPill("accent", "Output is empty");
+            return;
+          }
+          const cleanName = (dom.baseFileName.value || "Program").trim().replace(/\.cs$/i, "") || "Program";
+          downloadTextFile(`${cleanName}.cs`, content, "text/x-csharp;charset=utf-8");
+          setStatusPill("success", `Exported ${cleanName}.cs`);
+        });
+
+        dom.btnUseAsInput.addEventListener("click", () => {
+          if (!dom.outputCode.value) return;
+          dom.inputCode.value = dom.outputCode.value;
+          safeStorageSet(STORAGE_KEYS.INPUT, dom.inputCode.value);
+          updateStats();
+          setStatusPill("accent", "Moved Output → Input");
+        });
+
+        dom.btnAddMapping.addEventListener("click", () => {
+          state.mappings.push({ original: "", new: "" });
+          saveConfig();
+          renderMappings();
+        });
+
+        dom.btnResetConfig.addEventListener("click", () => {
+          state.mappings = DEFAULT_CONFIG.map((d) => ({ ...d }));
+          saveConfig();
+          renderMappings();
+          if (state.activeModalTab === "json") {
+            dom.jsonEditorArea.value = JSON.stringify(state.mappings, null, 2);
+          }
+        });
+
+        dom.btnImportJson.addEventListener("click", () => dom.jsonFileInput.click());
+        dom.jsonFileInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const validated = parseAndValidateConfig(String(reader.result || ""));
+              state.mappings = validated;
+              saveConfig();
+              renderMappings();
+              if (state.activeModalTab === "json") {
+                dom.jsonEditorArea.value = JSON.stringify(state.mappings, null, 2);
+              }
+              setStatusPill("success", `Imported ${validated.length} rules`);
+            } catch (err) {
+              setStatusPill("error", "Invalid JSON");
+              dom.jsonModalError.textContent = err.message;
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        const exportJson = () => {
+          downloadTextFile("mappings.config.json", JSON.stringify(state.mappings, null, 2), "application/json;charset=utf-8");
+          setStatusPill("success", "Exported JSON");
+        };
+        dom.btnExportJson.addEventListener("click", exportJson);
+        dom.btnModalExportJson.addEventListener("click", exportJson);
+
+        dom.btnOpenJsonModal.addEventListener("click", openJsonModal);
+        dom.btnCloseJsonModal.addEventListener("click", closeJsonModal);
+        dom.btnCancelJsonModal.addEventListener("click", closeJsonModal);
+        dom.tabTableView.addEventListener("click", () => switchModalTab("table"));
+        dom.tabJsonView.addEventListener("click", () => switchModalTab("json"));
+        dom.btnFormatJson.addEventListener("click", formatJsonModal);
+        dom.btnApplyJsonModal.addEventListener("click", applyJsonModal);
+
+        dom.jsonModalBackdrop.addEventListener("click", (e) => {
+          if (e.target === dom.jsonModalBackdrop) closeJsonModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && dom.jsonModalBackdrop.classList.contains("open")) {
+            closeJsonModal();
+          }
+        });
+
+        dom.btnThemeToggle.addEventListener("click", () => {
+          applyTheme(state.theme === "dark" ? "light" : "dark");
+        });
+      }
+
+      // ========================================================================
+      // Boot
+      // ========================================================================
+      loadInitialState();
+      bindEvents();
+      renderMappings();
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
