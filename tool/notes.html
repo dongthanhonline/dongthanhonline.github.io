@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Notes</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --tag-bg: #eff6ff;
+      --tag-text: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    textarea, input[type="date"], input[type="text"], select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      background: #fafafa;
+    }
+
+    .check-pill input:checked + span {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .deadline-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .deadline-box input[type="date"] {
+      width: auto;
+      padding: 6px 10px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f3f4f6; }
+
+    button.active {
+      background: var(--tag-bg);
+      border-color: #93c5fd;
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filters input[type="text"], .filters select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .notes {
+      display: grid;
+      gap: 10px;
+    }
+
+    .note-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .note-item.done {
+      opacity: 0.65;
+      background: #fafafa;
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .note-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .note-item.done .note-text {
+      text-decoration: line-through;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tag {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .overdue {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <form class="card" id="noteForm">
+      <div class="card-top">
+        <h1>Quick Notes</h1>
+        <button type="button" id="multiSelectBtn" aria-pressed="false">Multi-select: OFF</button>
+      </div>
+
+      <textarea id="noteInput" placeholder="Write a note... (Ctrl/Cmd + Enter to Add)"></textarea>
+
+      <div class="checks" id="categoryChecks"></div>
+
+      <div class="row">
+        <label class="deadline-box">
+          <span>Deadline:</span>
+          <input type="date" id="deadlineInput" />
+        </label>
+
+        <div class="actions">
+          <button type="button" id="resetBtn">Reset</button>
+          <button type="submit" class="primary">Add</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="Search notes..." />
+          <select id="categoryFilter">
+            <option value="">All categories</option>
+          </select>
+          <select id="statusFilter">
+            <option value="all">All</option>
+            <option value="open">Open</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="exportBtn">Export JSON</button>
+          <button type="button" id="importBtn">Import JSON</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
+      <div class="notes" id="notesList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "quick_notes_v1";
+    const CATEGORIES = ["Work", "Family", "Other"];
+    const DEFAULT_CATEGORY = "Other";
+
+    const noteForm = document.getElementById("noteForm");
+    const noteInput = document.getElementById("noteInput");
+    const multiSelectBtn = document.getElementById("multiSelectBtn");
+    const categoryChecks = document.getElementById("categoryChecks");
+    const deadlineInput = document.getElementById("deadlineInput");
+    const resetBtn = document.getElementById("resetBtn");
+    const notesList = document.getElementById("notesList");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+
+    let multiSelect = false;
+    let notes = loadNotes();
+
+    function toDateInputValue(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function nextWeekDateValue() {
+      const d = new Date();
+      d.setDate(d.getDate() + 7);
+      return toDateInputValue(d);
+    }
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveNotes() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderCategoryControls() {
+      categoryChecks.innerHTML = CATEGORIES.map((cat) => `
+        <label class="check-pill">
+          <input type="checkbox" name="category" value="${escapeHtml(cat)}" />
+          <span>${escapeHtml(cat)}</span>
+        </label>
+      `).join("");
+
+      categoryFilter.innerHTML =
+        `<option value="">All categories</option>` +
+        CATEGORIES.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join("");
+    }
+
+    function setMultiSelect(enabled) {
+      multiSelect = enabled;
+      multiSelectBtn.setAttribute("aria-pressed", String(multiSelect));
+      multiSelectBtn.textContent = multiSelect ? "Multi-select: ON" : "Multi-select: OFF";
+      multiSelectBtn.classList.toggle("active", multiSelect);
+
+      if (!multiSelect) {
+        const checked = Array.from(categoryChecks.querySelectorAll('input[type="checkbox"]:checked'));
+        if (checked.length > 1) {
+          const keep = checked[checked.length - 1];
+          checked.forEach((box) => {
+            box.checked = box === keep;
+          });
+        } else if (checked.length === 0) {
+          resetForm();
+        }
+      }
+    }
+
+    function resetForm() {
+      noteInput.value = "";
+      deadlineInput.value = nextWeekDateValue();
+      const boxes = categoryChecks.querySelectorAll('input[type="checkbox"]');
+      boxes.forEach((box) => {
+        box.checked = box.value === DEFAULT_CATEGORY;
+      });
+    }
+
+    function getSelectedCategories() {
+      const selected = Array.from(categoryChecks.querySelectorAll('input[type="checkbox"]:checked'))
+        .map((el) => el.value);
+      return selected.length ? selected : [DEFAULT_CATEGORY];
+    }
+
+    function renderNotes() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+      const status = statusFilter.value;
+      const today = toDateInputValue(new Date());
+
+      const filtered = notes.filter((n) => {
+        if (status === "open" && n.done) return false;
+        if (status === "done" && !n.done) return false;
+        if (cat && !(n.categories || []).includes(cat)) return false;
+        if (q && !(n.text || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        notesList.innerHTML = `<div class="empty">No matching notes.</div>`;
+        return;
+      }
+
+      notesList.innerHTML = filtered.map((n) => {
+        const isOverdue = !n.done && n.deadline && n.deadline < today;
+        const tags = (n.categories || []).map((c) => `<span class="tag">${escapeHtml(c)}</span>`).join("");
+        return `
+          <div class="note-item ${n.done ? "done" : ""}" data-id="${escapeHtml(n.id)}">
+            <div class="note-top">
+              <div class="note-text">${escapeHtml(n.text)}</div>
+              <div class="actions">
+                <button type="button" data-action="toggle">${n.done ? "Reopen" : "Done"}</button>
+                <button type="button" class="danger" data-action="delete">Delete</button>
+              </div>
+            </div>
+            <div class="meta">
+              ${tags}
+              <span>Added: ${escapeHtml(n.createdDate || "")}</span>
+              <span class="${isOverdue ? "overdue" : ""}">Deadline: ${escapeHtml(n.deadline || "")}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    multiSelectBtn.addEventListener("click", () => {
+      setMultiSelect(!multiSelect);
+    });
+
+    categoryChecks.addEventListener("change", (e) => {
+      const target = e.target;
+      if (!target || target.type !== "checkbox") return;
+
+      if (!multiSelect) {
+        const boxes = categoryChecks.querySelectorAll('input[type="checkbox"]');
+        if (target.checked) {
+          boxes.forEach((box) => {
+            if (box !== target) box.checked = false;
+          });
+        } else {
+          // Keep at least one selected when single-select is active
+          target.checked = true;
+        }
+      }
+    });
+
+    noteForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = noteInput.value.trim();
+      if (!text) {
+        noteInput.focus();
+        return;
+      }
+
+      const item = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        text,
+        categories: getSelectedCategories(),
+        createdDate: toDateInputValue(new Date()),
+        createdAt: new Date().toISOString(),
+        deadline: deadlineInput.value || nextWeekDateValue(),
+        done: false
+      };
+
+      notes.unshift(item);
+      saveNotes();
+      renderNotes();
+      resetForm();
+      noteInput.focus();
+    });
+
+    noteInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        noteForm.requestSubmit();
+      }
+    });
+
+    resetBtn.addEventListener("click", resetForm);
+
+    notesList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = btn.closest(".note-item")?.dataset.id;
+      if (!id) return;
+
+      const action = btn.dataset.action;
+      if (action === "toggle") {
+        const target = notes.find((n) => n.id === id);
+        if (target) {
+          target.done = !target.done;
+          saveNotes();
+          renderNotes();
+        }
+      } else if (action === "delete") {
+        notes = notes.filter((n) => n.id !== id);
+        saveNotes();
+        renderNotes();
+      }
+    });
+
+    searchInput.addEventListener("input", renderNotes);
+    categoryFilter.addEventListener("change", renderNotes);
+    statusFilter.addEventListener("change", renderNotes);
+
+    exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `notes-${toDateInputValue(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        if (!Array.isArray(imported)) throw new Error("Invalid format");
+        const map = new Map(notes.map((n) => [n.id, n]));
+        for (const item of imported) {
+          if (item && item.text) {
+            const id = item.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+            map.set(id, { ...item, id });
+          }
+        }
+        notes = Array.from(map.values());
+        saveNotes();
+        renderNotes();
+      } catch {
+        alert("Invalid JSON file.");
+      } finally {
+        importFile.value = "";
+      }
+    });
+
+    renderCategoryControls();
+    resetForm();
+    renderNotes();
+  </script>
+</body>
+</html>
