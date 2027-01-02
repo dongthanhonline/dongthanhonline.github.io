@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Ghi Chép Lì Xì Tết</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            tet: {
+              red: '#b91c1c',
+              dark: '#7f1d1d',
+              gold: '#d97706',
+              cream: '#fffbeb',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-shadow { box-shadow: none !important; border: 1px solid #e5e7eb !important; }
+    }
+  </style>
+</head>
+<body class="bg-amber-50/60 text-stone-900 min-h-screen antialiased selection:bg-red-100 selection:text-red-900">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-amber-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-700 to-red-900 text-amber-300 flex items-center justify-center font-bold text-lg shadow-sm border border-amber-400/40">
+           lì
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-red-900 tracking-tight leading-tight">
+            Sổ Ghi Chép Lì Xì Tết
+          </h1>
+          <p class="text-xs text-stone-500">
+            Phân loại Bên chồng · Bên vợ · Khác &amp; Quan hệ gia đình
+          </p>
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <button id="btnExportJson" type="button" class="px-3 py-2 rounded-lg bg-white border border-stone-300 hover:bg-stone-50 font-medium text-stone-700 transition">
+          Xuất JSON
+        </button>
+        <label class="px-3 py-2 rounded-lg bg-white border border-stone-300 hover:bg-stone-50 font-medium text-stone-700 transition cursor-pointer">
+          Nhập JSON
+          <input id="inputImportJson" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-lg bg-white border border-stone-300 hover:bg-stone-50 font-medium text-stone-700 transition">
+          Xuất CSV
+        </button>
+        <button id="btnPrint" type="button" class="px-3 py-2 rounded-lg bg-white border border-stone-300 hover:bg-stone-50 font-medium text-stone-700 transition">
+          In sổ
+        </button>
+        <button id="btnResetDemo" type="button" class="px-3 py-2 rounded-lg bg-amber-100 border border-amber-300 hover:bg-amber-200 font-medium text-amber-900 transition">
+          Dữ liệu mẫu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Toast / Status Banner -->
+    <div id="toastBox" class="hidden rounded-xl px-4 py-3 text-sm font-medium border shadow-sm transition-all" role="status"></div>
+
+    <!-- Summary Dashboard -->
+    <section aria-label="Tổng quan lì xì" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="print-shadow bg-white rounded-2xl p-4 sm:p-5 border border-red-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-red-700">Tổng tiền đã mừng (đi)</div>
+          <div id="sumSent" class="mt-1.5 text-2xl sm:text-3xl font-bold text-red-800">0 đ</div>
+          <div id="countSent" class="mt-1 text-xs text-stone-500">0 lượt</div>
+        </div>
+        <div class="print-shadow bg-white rounded-2xl p-4 sm:p-5 border border-amber-300/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-700">Tổng tiền đã nhận (được)</div>
+          <div id="sumReceived" class="mt-1.5 text-2xl sm:text-3xl font-bold text-amber-700">0 đ</div>
+          <div id="countReceived" class="mt-1 text-xs text-stone-500">0 lượt</div>
+        </div>
+        <div class="print-shadow bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-stone-600">Chênh lệch (nhận - mừng)</div>
+          <div id="sumDiff" class="mt-1.5 text-2xl sm:text-3xl font-bold text-stone-900">0 đ</div>
+          <div id="countTotal" class="mt-1 text-xs text-stone-500">Tổng 0 bản ghi</div>
+        </div>
+      </div>
+
+      <!-- Breakdown by Side & Relationship -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="print-shadow bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+          <h2 class="text-sm font-semibold text-stone-800 mb-3">Thống kê theo Bên</h2>
+          <div id="breakdownSide" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+        <div class="print-shadow bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
+          <h2 class="text-sm font-semibold text-stone-800 mb-3">Thống kê theo Quan hệ</h2>
+          <div id="breakdownRelation" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Layout: Form + Filter & List -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Note Entry Form -->
+      <section class="no-print lg:col-span-4 bg-white rounded-2xl p-5 border border-amber-200/90 shadow-sm lg:sticky lg:top-20">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="formTitle" class="text-base font-bold text-red-900">Thêm ghi chú lì xì</h2>
+          <button id="btnCancelEdit" type="button" class="hidden text-xs font-medium text-stone-500 hover:text-stone-800 underline">
+            Hủy sửa
+          </button>
+        </div>
+
+        <form id="lixiForm" class="space-y-3.5">
+          <input type="hidden" id="editId" value="" />
+
+          <div>
+            <label for="personName" class="block text-xs font-semibold text-stone-700 mb-1">
+              Họ tên / người nhận hoặc người mừng *
+            </label>
+            <input
+              id="personName"
+              type="text"
+              required
+              placeholder="Ví dụ: Bác Hai, Bé Na, Nội..."
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="direction" class="block text-xs font-semibold text-stone-700 mb-1">Chiều</label>
+              <select id="direction" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600">
+                <option value="sent">Đã mừng (đi)</option>
+                <option value="received">Đã nhận (được)</option>
+              </select>
+            </div>
+            <div>
+              <label for="year" class="block text-xs font-semibold text-stone-700 mb-1">Năm</label>
+              <input
+                id="year"
+                type="number"
+                min="2000"
+                max="2100"
+                value="2027"
+                class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="side" class="block text-xs font-semibold text-stone-700 mb-1">Bên</label>
+              <select id="side" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600">
+                <option value="Bên chồng">Bên chồng</option>
+                <option value="Bên vợ">Bên vợ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div>
+              <label for="relation" class="block text-xs font-semibold text-stone-700 mb-1">Quan hệ</label>
+              <select id="relation" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600">
+                <option value="Ông bà">Ông bà</option>
+                <option value="Cha mẹ">Cha mẹ</option>
+                <option value="Anh em">Anh em</option>
+                <option value="Cô chú dì">Cô chú dì</option>
+                <option value="Con cháu">Con cháu</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="amount" class="block text-xs font-semibold text-stone-700 mb-1">Số tiền (VND) *</label>
+            <input
+              id="amount"
+              type="number"
+              min="0"
+              step="1000"
+              required
+              placeholder="200000"
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600"
+            />
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button type="button" data-preset="50000" class="preset-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-medium text-amber-900">50k</button>
+              <button type="button" data-preset="100000" class="preset-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-medium text-amber-900">100k</button>
+              <button type="button" data-preset="200000" class="preset-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-medium text-amber-900">200k</button>
+              <button type="button" data-preset="500000" class="preset-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-medium text-amber-900">500k</button>
+              <button type="button" data-preset="1000000" class="preset-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-medium text-amber-900">1M</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="note" class="block text-xs font-semibold text-stone-700 mb-1">Ghi chú</label>
+            <input
+              id="note"
+              type="text"
+              placeholder="Bao đỏ, chuyển khoản, có đáp lễ..."
+              class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600"
+            />
+          </div>
+
+          <button
+            id="btnSubmit"
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-red-700 to-red-800 hover:from-red-800 hover:to-red-900 text-amber-50 font-semibold py-2.5 px-4 text-sm shadow-sm transition active:scale-[0.99]"
+          >
+            Lưu ghi chú lì xì
+          </button>
+        </form>
+      </section>
+
+      <!-- Filters & Notes List -->
+      <section class="lg:col-span-8 space-y-4">
+        <!-- Filter Bar -->
+        <div class="no-print bg-white rounded-2xl p-4 border border-stone-200 shadow-sm space-y-3">
+          <!-- Side Filter Tabs -->
+          <div class="flex flex-wrap gap-2" id="sideTabs">
+            <button type="button" data-side="all" class="side-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-800 text-amber-50">Tất cả</button>
+            <button type="button" data-side="Bên chồng" class="side-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">Bên chồng</button>
+            <button type="button" data-side="Bên vợ" class="side-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">Bên vợ</button>
+            <button type="button" data-side="Khác" class="side-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">Khác</button>
+          </div>
+
+          <!-- Secondary Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Tìm tên hoặc ghi chú..."
+              class="sm:col-span-2 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-600/30 focus:border-red-600"
+            />
+            <select id="filterRelation" class="rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
+              <option value="all">Mọi quan hệ</option>
+              <option value="Ông bà">Ông bà</option>
+              <option value="Cha mẹ">Cha mẹ</option>
+              <option value="Anh em">Anh em</option>
+              <option value="Cô chú dì">Cô chú dì</option>
+              <option value="Con cháu">Con cháu</option>
+              <option value="Khác">Khác</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="filterDirection" class="rounded-xl border border-stone-300 px-2.5 py-2 text-sm bg-white">
+                <option value="all">Tất cả chiều</option>
+                <option value="sent">Đã mừng</option>
+                <option value="received">Đã nhận</option>
+              </select>
+              <select id="filterYear" class="rounded-xl border border-stone-300 px-2.5 py-2 text-sm bg-white">
+                <option value="all">Mọi năm</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes Container -->
+        <div id="notesList" class="space-y-3"></div>
+        <div id="emptyState" class="hidden bg-white rounded-2xl p-10 text-center border border-dashed border-stone-300">
+          <p class="text-sm font-medium text-stone-600">Chưa có ghi chú lì xì nào khớp với bộ lọc.</p>
+          <p class="text-xs text-stone-400 mt-1">Hãy thêm ghi chú mới ở cột bên trái hoặc bấm "Dữ liệu mẫu".</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tet_lixi_notes_v1';
+      const SIDES = ['Bên chồng', 'Bên vợ', 'Khác'];
+      const RELATIONS = ['Ông bà', 'Cha mẹ', 'Anh em', 'Cô chú dì', 'Con cháu', 'Khác'];
+
+      const DEMO_NOTES = [
+        { id: 'demo-1', personName: 'Ông bà Nội', direction: 'sent', side: 'Bên chồng', relation: 'Ông bà', amount: 1000000, year: 2027, note: 'Bao đỏ mùng 1', updatedAt: Date.now() - 500000 },
+        { id: 'demo-2', personName: 'Ba Mẹ Vợ', direction: 'sent', side: 'Bên vợ', relation: 'Cha mẹ', amount: 2000000, year: 2027, note: 'Chuyển khoản chúc thọ', updatedAt: Date.now() - 400000 },
+        { id: 'demo-3', personName: 'Cô Tư', direction: 'received', side: 'Bên chồng', relation: 'Cô chú dì', amount: 500000, year: 2027, note: 'Có đáp lễ', updatedAt: Date.now() - 300000 },
+        { id: 'demo-4', personName: 'Bé Sóc', direction: 'sent', side: 'Bên vợ', relation: 'Con cháu', amount: 200000, year: 2027, note: 'Tiền mặt', updatedAt: Date.now() - 200000 },
+        { id: 'demo-5', personName: 'Anh Minh (đồng nghiệp)', direction: 'sent', side: 'Khác', relation: 'Khác', amount: 100000, year: 2027, note: 'Khai xuân văn phòng', updatedAt: Date.now() - 100000 },
+      ];
+
+      let notes = [];
+      let activeSideFilter = 'all';
+
+      const els = {
+        form: document.getElementById('lixiForm'),
+        formTitle: document.getElementById('formTitle'),
+        btnSubmit: document.getElementById('btnSubmit'),
+        btnCancelEdit: document.getElementById('btnCancelEdit'),
+        editId: document.getElementById('editId'),
+        personName: document.getElementById('personName'),
+        direction: document.getElementById('direction'),
+        year: document.getElementById('year'),
+        side: document.getElementById('side'),
+        relation: document.getElementById('relation'),
+        amount: document.getElementById('amount'),
+        note: document.getElementById('note'),
+        searchInput: document.getElementById('searchInput'),
+        filterRelation: document.getElementById('filterRelation'),
+        filterDirection: document.getElementById('filterDirection'),
+        filterYear: document.getElementById('filterYear'),
+        notesList: document.getElementById('notesList'),
+        emptyState: document.getElementById('emptyState'),
+        sumSent: document.getElementById('sumSent'),
+        sumReceived: document.getElementById('sumReceived'),
+        sumDiff: document.getElementById('sumDiff'),
+        countSent: document.getElementById('countSent'),
+        countReceived: document.getElementById('countReceived'),
+        countTotal: document.getElementById('countTotal'),
+        breakdownSide: document.getElementById('breakdownSide'),
+        breakdownRelation: document.getElementById('breakdownRelation'),
+        toastBox: document.getElementById('toastBox'),
+      };
+
+      function showToast(message, type = 'success') {
+        const styles = {
+          success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+          warn: 'bg-amber-50 text-amber-900 border-amber-200',
+          error: 'bg-red-50 text-red-900 border-red-200',
+        };
+        els.toastBox.className = `rounded-xl px-4 py-3 text-sm font-medium border shadow-sm ${styles[type] || styles.success}`;
+        els.toastBox.textContent = message;
+        els.toastBox.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => els.toastBox.classList.add('hidden'), 3000);
+      }
+
+      function formatVND(value) {
+        return new Intl.NumberFormat('vi-VN').format(Number(value) || 0) + ' đ';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function saveNotes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        } catch (err) {
+          showToast('Không thể lưu vào bộ nhớ trình duyệt.', 'error');
+        }
+      }
+
+      function loadNotes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === null) {
+            notes = [...DEMO_NOTES];
+            saveNotes();
+          } else {
+            const parsed = JSON.parse(raw);
+            notes = Array.isArray(parsed) ? parsed : [];
+          }
+        } catch (err) {
+          notes = [];
+          showToast('Dữ liệu cũ bị lỗi, đã khởi tạo sổ trống.', 'warn');
+        }
+      }
+
+      function syncYearFilter() {
+        const years = Array.from(new Set(notes.map((n) => Number(n.year) || 2027))).sort((a, b) => b - a);
+        const current = els.filterYear.value;
+        els.filterYear.innerHTML = '<option value="all">Mọi năm</option>' +
+          years.map((y) => `<option value="${y}">${y}</option>`).join('');
+        if (years.map(String).includes(current)) {
+          els.filterYear.value = current;
+        }
+      }
+
+      function getFilteredNotes() {
+        const q = els.searchInput.value.trim().toLowerCase();
+        const rel = els.filterRelation.value;
+        const dir = els.filterDirection.value;
+        const yr = els.filterYear.value;
+
+        return notes
+          .filter((n) => {
+            if (activeSideFilter !== 'all' && n.side !== activeSideFilter) return false;
+            if (rel !== 'all' && n.relation !== rel) return false;
+            if (dir !== 'all' && n.direction !== dir) return false;
+            if (yr !== 'all' && String(n.year) !== String(yr)) return false;
+            if (q) {
+              const hay = `${n.personName} ${n.note} ${n.side} ${n.relation}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      }
+
+      function renderSummary() {
+        let sentSum = 0, sentCount = 0;
+        let recSum = 0, recCount = 0;
+
+        notes.forEach((n) => {
+          const amt = Number(n.amount) || 0;
+          if (n.direction === 'sent') {
+            sentSum += amt;
+            sentCount += 1;
+          } else {
+            recSum += amt;
+            recCount += 1;
+          }
+        });
+
+        const diff = recSum - sentSum;
+        els.sumSent.textContent = formatVND(sentSum);
+        els.sumReceived.textContent = formatVND(recSum);
+        els.sumDiff.textContent = (diff >= 0 ? '+' : '') + formatVND(diff);
+        els.sumDiff.className = `mt-1.5 text-2xl sm:text-3xl font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-red-700'}`;
+        els.countSent.textContent = `${sentCount} lượt`;
+        els.countReceived.textContent = `${recCount} lượt`;
+        els.countTotal.textContent = `Tổng ${notes.length} bản ghi`;
+
+        els.breakdownSide.innerHTML = SIDES.map((side) => {
+          const items = notes.filter((n) => n.side === side);
+          const sent = items.filter((n) => n.direction === 'sent').reduce((s, n) => s + (Number(n.amount) || 0), 0);
+          const rec = items.filter((n) => n.direction === 'received').reduce((s, n) => s + (Number(n.amount) || 0), 0);
+          return `
+            <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3">
+              <div class="flex items-center justify-between font-semibold text-stone-800">
+                <span>${side}</span>
+                <span class="text-stone-500">${items.length}</span>
+              </div>
+              <div class="mt-1.5 text-red-700">Đi: ${formatVND(sent)}</div>
+              <div class="text-amber-700">Nhận: ${formatVND(rec)}</div>
+            </div>
+          `;
+        }).join('');
+
+        els.breakdownRelation.innerHTML = RELATIONS.map((rel) => {
+          const items = notes.filter((n) => n.relation === rel);
+          const total = items.reduce((s, n) => s + (Number(n.amount) || 0), 0);
+          return `
+            <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-2.5">
+              <div class="flex items-center justify-between font-medium text-stone-800">
+                <span class="truncate">${rel}</span>
+                <span class="text-stone-400 ml-1">${items.length}</span>
+              </div>
+              <div class="mt-1 text-stone-600 font-semibold">${formatVND(total)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderNotes() {
+        const filtered = getFilteredNotes();
+        if (!filtered.length) {
+          els.notesList.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          return;
+        }
+        els.emptyState.classList.add('hidden');
+
+        els.notesList.innerHTML = filtered.map((n) => {
+          const isSent = n.direction === 'sent';
+          const badgeDir = isSent
+            ? 'bg-red-100 text-red-800 border-red-200'
+            : 'bg-amber-100 text-amber-900 border-amber-300';
+          const labelDir = isSent ? 'Đã mừng (đi)' : 'Đã nhận (được)';
+          return `
+            <article class="print-shadow bg-white rounded-2xl p-4 border border-stone-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-bold text-stone-900 text-base">${escapeHtml(n.personName)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeDir}">${labelDir}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700">${escapeHtml(n.side)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200">${escapeHtml(n.relation)}</span>
+                  <span class="text-xs text-stone-400">${escapeHtml(n.year || 2027)}</span>
+                </div>
+                ${n.note ? `<p class="text-sm text-stone-600 break-words">${escapeHtml(n.note)}</p>` : ''}
+              </div>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                <div class="text-lg font-bold ${isSent ? 'text-red-700' : 'text-amber-700'}">
+                  ${isSent ? '-' : '+'}${formatVND(n.amount)}
+                </div>
+                <div class="no-print flex items-center gap-2 text-xs">
+                  <button type="button" data-action="edit" data-id="${n.id}" class="px-2.5 py-1 rounded-lg border border-stone-300 hover:bg-stone-50 font-medium text-stone-700">
+                    Sửa
+                  </button>
+                  <button type="button" data-action="delete" data-id="${n.id}" class="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 font-medium text-red-700">
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        syncYearFilter();
+        renderSummary();
+        renderNotes();
+      }
+
+      function resetForm() {
+        els.editId.value = '';
+        els.personName.value = '';
+        els.amount.value = '';
+        els.note.value = '';
+        els.year.value = '2027';
+        els.formTitle.textContent = 'Thêm ghi chú lì xì';
+        els.btnSubmit.textContent = 'Lưu ghi chú lì xì';
+        els.btnCancelEdit.classList.add('hidden');
+      }
+
+      // Form submit (Add / Edit)
+      els.form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const personName = els.personName.value.trim();
+        const amount = Number(els.amount.value);
+        if (!personName || Number.isNaN(amount) || amount < 0) {
+          showToast('Vui lòng nhập họ tên và số tiền hợp lệ.', 'warn');
+          return;
+        }
+
+        const record = {
+          id: els.editId.value || ('lx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          personName,
+          direction: els.direction.value,
+          side: els.side.value,
+          relation: els.relation.value,
+          amount,
+          year: Number(els.year.value) || 2027,
+          note: els.note.value.trim(),
+          updatedAt: Date.now(),
+        };
+
+        const existingIdx = notes.findIndex((n) => n.id === record.id);
+        if (existingIdx >= 0) {
+          notes[existingIdx] = record;
+          showToast('Đã cập nhật ghi chú lì xì.');
+        } else {
+          notes.unshift(record);
+          showToast('Đã thêm ghi chú lì xì mới.');
+        }
+
+        saveNotes();
+        resetForm();
+        renderAll();
+      });
+
+      els.btnCancelEdit.addEventListener('click', resetForm);
+
+      // Quick amount presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.amount.value = btn.dataset.preset;
+          els.amount.focus();
+        });
+      });
+
+      // Side filter tabs
+      document.querySelectorAll('.side-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeSideFilter = tab.dataset.side;
+          document.querySelectorAll('.side-tab').forEach((t) => {
+            const active = t.dataset.side === activeSideFilter;
+            t.className = active
+              ? 'side-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-red-800 text-amber-50'
+              : 'side-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200';
+          });
+          renderNotes();
+        });
+      });
+
+      // Secondary filter listeners
+      [els.searchInput, els.filterRelation, els.filterDirection, els.filterYear].forEach((input) => {
+        input.addEventListener('input', renderNotes);
+        input.addEventListener('change', renderNotes);
+      });
+
+      // Edit / Delete delegation
+      els.notesList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        const target = notes.find((n) => n.id === id);
+        if (!target) return;
+
+        if (action === 'edit') {
+          els.editId.value = target.id;
+          els.personName.value = target.personName;
+          els.direction.value = target.direction;
+          els.side.value = target.side;
+          els.relation.value = target.relation;
+          els.amount.value = target.amount;
+          els.year.value = target.year || 2027;
+          els.note.value = target.note || '';
+          els.formTitle.textContent = 'Chỉnh sửa ghi chú lì xì';
+          els.btnSubmit.textContent = 'Cập nhật ghi chú';
+          els.btnCancelEdit.classList.remove('hidden');
+          els.personName.focus();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'delete') {
+          notes = notes.filter((n) => n.id !== id);
+          saveNotes();
+          if (els.editId.value === id) resetForm();
+          renderAll();
+          showToast('Đã xóa ghi chú lì xì.', 'warn');
+        }
+      });
+
+      // Export JSON
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `so-li-xi-tet-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file JSON.');
+      });
+
+      // Import JSON
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            notes = imported;
+            saveNotes();
+            renderAll();
+            showToast(`Đã nhập ${imported.length} ghi chú từ JSON.`);
+          } catch (err) {
+            showToast('File JSON không hợp lệ.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Export CSV
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const headers = ['ID', 'HoTen', 'Chieu', 'Ben', 'QuanHe', 'SoTien', 'Nam', 'GhiChu'];
+        const rows = notes.map((n) => [
+          n.id,
+          n.personName,
+          n.direction === 'sent' ? 'Đã mừng' : 'Đã nhận',
+          n.side,
+          n.relation,
+          n.amount,
+          n.year,
+          n.note || '',
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `so-li-xi-tet-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file CSV.');
+      });
+
+      // Print
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      // Reset Demo Data
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        notes = DEMO_NOTES.map((d) => ({ ...d, id: 'demo-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5) }));
+        saveNotes();
+        resetForm();
+        renderAll();
+        showToast('Đã khôi phục dữ liệu mẫu Tết 2027.', 'warn');
+      });
+
+      // Init
+      loadNotes();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
